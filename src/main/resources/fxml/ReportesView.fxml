@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/25"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.infinitygym.controller.ReportesController"
+            fitToWidth="true" hbarPolicy="NEVER" styleClass="content-scroll">
+
+    <VBox spacing="16">
+        <padding><Insets bottom="16"/></padding>
+
+        <!-- Barra de opciones globales de exportación -->
+        <HBox styleClass="surface-card" alignment="CENTER_LEFT" spacing="14">
+            <VBox spacing="2" HBox.hgrow="ALWAYS">
+                <Label text="Centro de Reportes Corporativos PDF" styleClass="section-title"/>
+                <Label text="Genera reportes empresariales con el logotipo de Infinity Gym, filtrados automáticamente según tu rol."
+                       styleClass="section-subtitle"/>
+            </VBox>
+            <CheckBox fx:id="chkIncluirInactivos" text="Incluir inactivos (eliminado lógico)"/>
+        </HBox>
+
+        <!-- Grid dinámico de tarjetas de reportes permitidos para el rol -->
+        <GridPane fx:id="gridReportes" hgap="16" vgap="16">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+            </columnConstraints>
+        </GridPane>
+    </VBox>
+</ScrollPane>

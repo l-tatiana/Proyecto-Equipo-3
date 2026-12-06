@@ -1,0 +1,1110 @@
+/* ============================================================================
+ * INFINITY GYM - Dark Liquid Glass Theme (JavaFX 25 · Optimizado GPU 3D)
+ * - Tokens looked-up colors centralizados en .root
+ * - Cristal translúcido multicapa con bordes especulares diagonales
+ * - Cero dropshadow(gaussian) en contenedores, tablas, inputs y botones (sin FBOs pesados)
+ * - 100% propiedades JavaFX CSS válidas y multiplataforma (Linux, Windows, macOS)
+ * ============================================================================ */
+
+.root {
+    /* Tokens de diseño Dark Liquid Glass */
+    -ig-space-base: #070512;
+    -ig-glass-base: rgba(255, 255, 255, 0.08);
+    -ig-glass-strong: rgba(255, 255, 255, 0.14);
+    -ig-glass-tint: rgba(16, 11, 34, 0.42);
+    -ig-glass-smoke: rgba(13, 9, 28, 0.90);
+    -ig-glass-input: rgba(10, 7, 24, 0.56);
+    -ig-glass-rim-bright: rgba(255, 255, 255, 0.44);
+    -ig-glass-rim-mid: rgba(255, 255, 255, 0.14);
+    -ig-glass-rim-soft: rgba(255, 255, 255, 0.24);
+    -ig-accent-purple: #A855F7;
+    -ig-accent-purple-deep: #7C3AED;
+    -ig-accent-gold: #F5B041;
+    -ig-accent-gold-bright: #FDE047;
+    -ig-text-primary: #F8F6FF;
+    -ig-text-secondary: #C8BFE6;
+    -ig-text-muted: rgba(212, 204, 238, 0.68);
+
+    -fx-font-family: "Segoe UI", "Roboto", "Inter", "Ubuntu", sans-serif;
+    -fx-font-size: 13px;
+    -fx-background-color: -ig-space-base;
+    -fx-text-fill: -ig-text-primary;
+}
+
+/* ==================== SIDEBAR FLOTANTE LIQUID GLASS ==================== */
+.sidebar {
+    -fx-background-color:
+        linear-gradient(to bottom right, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.04) 52%, rgba(255, 255, 255, 0.07) 100%),
+        linear-gradient(to bottom, rgba(16, 11, 34, 0.56) 0%, rgba(10, 7, 24, 0.66) 100%),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.00) 18%);
+    -fx-background-insets: 0, 1, 1;
+    -fx-background-radius: 20, 19, 19;
+    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.12) 48%, rgba(200, 172, 255, 0.26) 100%);
+    -fx-border-radius: 20;
+    -fx-border-width: 1.1;
+    -fx-padding: 16 14 14 14;
+}
+
+.brand-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: 800;
+    -fx-text-fill: linear-gradient(to right, -ig-accent-gold-bright, #F59E0B);
+}
+
+.brand-subtitle {
+    -fx-font-size: 10px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #E0BD58;
+}
+
+.sidebar-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-padding: 0;
+}
+
+.sidebar-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.nav-item {
+    -fx-background-color: transparent;
+    -fx-background-radius: 12;
+    -fx-border-color: transparent;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-padding: 9 13 9 13;
+    -fx-cursor: hand;
+    -fx-alignment: CENTER_LEFT;
+    -fx-spacing: 12;
+}
+
+.nav-item:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.09);
+    -fx-border-color: rgba(255, 255, 255, 0.22);
+}
+
+.nav-item-active {
+    -fx-background-color:
+        linear-gradient(to right, rgba(168, 85, 247, 0.34) 0%, rgba(139, 92, 246, 0.16) 100%),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.00) 50%);
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 12, 11;
+    -fx-border-color: linear-gradient(to right, rgba(216, 180, 254, 0.85), rgba(168, 85, 247, 0.45));
+    -fx-border-width: 1.2;
+}
+
+.nav-label {
+    -fx-text-fill: -ig-text-secondary;
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+}
+
+.nav-item:hover .nav-label,
+.nav-item-active .nav-label {
+    -fx-text-fill: #FFFFFF;
+}
+
+/* Burbuja única expansible de Catálogos (estilo Apple Liquid Glass) */
+.catalog-liquid-bubble {
+    -fx-background-color:
+        linear-gradient(to bottom right, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(245, 176, 65, 0.07) 100%),
+        rgba(14, 10, 32, 0.44),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.00) 32%);
+    -fx-background-insets: 0, 1, 1;
+    -fx-background-radius: 18, 17, 17;
+    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.44) 0%, rgba(245, 176, 65, 0.24) 52%, rgba(255, 255, 255, 0.22) 100%);
+    -fx-border-radius: 18;
+    -fx-border-width: 1.1;
+}
+
+.catalog-liquid-bubble:hover {
+    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.60) 0%, rgba(245, 176, 65, 0.48) 100%);
+}
+
+.catalog-liquid-bubble-open {
+    -fx-background-color:
+        linear-gradient(to bottom right, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.05) 55%, rgba(168, 85, 247, 0.09) 100%),
+        rgba(16, 11, 38, 0.50),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.00) 16%);
+    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.56) 0%, rgba(245, 176, 65, 0.36) 50%, rgba(192, 132, 252, 0.42) 100%);
+}
+
+.catalog-bubble-header {
+    -fx-background-color: transparent;
+    -fx-background-radius: 17;
+    -fx-padding: 10 13 10 13;
+    -fx-cursor: hand;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.catalog-bubble-header:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.06);
+}
+
+.nav-sub-container {
+    -fx-padding: 4 6 8 6;
+    -fx-spacing: 3;
+    -fx-border-color: rgba(255, 255, 255, 0.12) transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+    -fx-border-insets: 0 10 0 10;
+}
+
+.nav-sub-item {
+    -fx-background-color: transparent;
+    -fx-background-radius: 12;
+    -fx-border-color: transparent;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-padding: 7 9 7 9;
+    -fx-cursor: hand;
+    -fx-alignment: CENTER_LEFT;
+    -fx-spacing: 8;
+}
+
+.nav-sub-item:hover {
+    -fx-background-color:
+        linear-gradient(to bottom right, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.10));
+}
+
+.nav-sub-item .nav-label {
+    -fx-font-size: 11.8px;
+    -fx-font-weight: 500;
+}
+
+.nav-logout {
+    -fx-background-color: rgba(239, 68, 68, 0.12);
+    -fx-border-color: rgba(248, 113, 113, 0.34);
+    -fx-border-radius: 11;
+    -fx-background-radius: 11;
+    -fx-padding: 9 13 9 13;
+    -fx-cursor: hand;
+}
+
+.nav-logout:hover {
+    -fx-background-color: rgba(239, 68, 68, 0.24);
+    -fx-border-color: rgba(248, 113, 113, 0.65);
+}
+
+/* ==================== TOP BAR (MINIMALISTA SIN DIVISOR) ==================== */
+.top-bar {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 18 24 10 20;
+}
+
+.page-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #FFFFFF;
+}
+
+.page-subtitle {
+    -fx-font-size: 12px;
+    -fx-text-fill: -ig-text-muted;
+}
+
+.search-box {
+    -fx-background-color:
+        linear-gradient(to bottom right, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.05)),
+        rgba(14, 10, 30, 0.40);
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 12, 11;
+    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.12));
+    -fx-border-radius: 12;
+    -fx-padding: 4 14 4 14;
+}
+
+.search-box .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: #FFFFFF;
+    -fx-prompt-text-fill: rgba(255, 255, 255, 0.56);
+    -fx-padding: 4 6 4 6;
+}
+
+.icon-pill-btn {
+    -fx-background-color:
+        linear-gradient(to bottom right, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05)),
+        rgba(14, 10, 30, 0.40);
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 10, 9;
+    -fx-border-color: rgba(255, 255, 255, 0.26);
+    -fx-border-radius: 10;
+    -fx-padding: 8;
+    -fx-cursor: hand;
+}
+
+.icon-pill-btn:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.20);
+    -fx-border-color: rgba(255, 255, 255, 0.52);
+}
+
+.user-avatar {
+    -fx-background-color: linear-gradient(to bottom right, -ig-accent-purple, #F59E0B);
+    -fx-background-radius: 50;
+    -fx-min-width: 34;
+    -fx-min-height: 34;
+    -fx-max-width: 34;
+    -fx-max-height: 34;
+    -fx-alignment: CENTER;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: 800;
+    -fx-font-size: 12px;
+}
+
+.avatar-frame {
+    -fx-background-color: rgba(16, 11, 34, 0.72);
+    -fx-background-radius: 999;
+    -fx-border-color: linear-gradient(to bottom right, rgba(216, 180, 254, 0.78), rgba(245, 176, 65, 0.65));
+    -fx-border-radius: 999;
+    -fx-border-width: 2;
+    -fx-padding: 3;
+}
+
+.avatar-clickable {
+    -fx-background-radius: 999;
+    -fx-border-color: rgba(216, 180, 254, 0.45);
+    -fx-border-radius: 999;
+    -fx-border-width: 1.5;
+    -fx-padding: 2;
+    -fx-cursor: hand;
+}
+
+.avatar-clickable:hover {
+    -fx-border-color: linear-gradient(to bottom right, -ig-accent-purple, -ig-accent-gold-bright);
+    -fx-background-color: rgba(168, 85, 247, 0.22);
+}
+
+.photo-filename-label {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -ig-text-muted;
+}
+
+.btn-photo-sm {
+    -fx-padding: 5 10 5 10;
+    -fx-font-size: 11.5px;
+}
+
+.btn-photo-icon {
+    -fx-padding: 5 8 5 8;
+    -fx-font-size: 11.5px;
+    -fx-min-width: 28;
+}
+
+.role-chip {
+    -fx-background-color: rgba(245, 176, 65, 0.20);
+    -fx-border-color: rgba(245, 176, 65, 0.55);
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-text-fill: -ig-accent-gold-bright;
+    -fx-font-size: 11px;
+    -fx-font-weight: 700;
+    -fx-padding: 3 10 3 10;
+}
+
+/* ==================== TARJETAS DARK LIQUID GLASS (CERO DROPSHADOW) ==================== */
+.content-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+
+.content-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.surface-card {
+    -fx-background-color:
+        linear-gradient(to bottom right, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.07) 100%),
+        rgba(14, 10, 32, 0.44),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.00) 22%);
+    -fx-background-insets: 0, 1, 1;
+    -fx-background-radius: 18, 17, 17;
+    -fx-border-color: linear-gradient(to bottom right, -ig-glass-rim-bright 0%, -ig-glass-rim-mid 48%, -ig-glass-rim-soft 100%);
+    -fx-border-radius: 18;
+    -fx-border-width: 1.1;
+    -fx-padding: 18;
+}
+
+.kpi-card {
+    -fx-background-color:
+        linear-gradient(to bottom right, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.05) 52%, rgba(255, 255, 255, 0.09) 100%),
+        rgba(15, 10, 34, 0.42),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.00) 30%);
+    -fx-background-insets: 0, 1, 1;
+    -fx-background-radius: 18, 17, 17;
+    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.50) 0%, rgba(255, 255, 255, 0.15) 50%, rgba(200, 165, 255, 0.36) 100%);
+    -fx-border-radius: 18;
+    -fx-border-width: 1.15;
+    -fx-padding: 15 16 15 16;
+}
+
+.kpi-card-gold {
+    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.48) 0%, rgba(255, 232, 185, 0.18) 50%, rgba(245, 186, 84, 0.52) 100%);
+}
+
+.kpi-card:hover {
+    -fx-background-color:
+        linear-gradient(to bottom right, rgba(255, 255, 255, 0.23) 0%, rgba(255, 255, 255, 0.08) 55%, rgba(255, 255, 255, 0.12) 100%),
+        rgba(20, 14, 44, 0.46),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.00) 34%);
+    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.72) 0%, rgba(192, 132, 252, 0.55) 100%);
+}
+
+.kpi-card-gold:hover {
+    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.70) 0%, rgba(245, 176, 65, 0.78) 100%);
+}
+
+.kpi-title {
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -ig-text-secondary;
+}
+
+.kpi-value {
+    -fx-font-size: 27px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #FFFFFF;
+}
+
+.kpi-ring-text {
+    -fx-font-size: 11.5px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #EFE9FF;
+}
+
+.kpi-delta-gold {
+    -fx-background-color: rgba(245, 176, 65, 0.20);
+    -fx-border-color: rgba(245, 176, 65, 0.52);
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-text-fill: #FCD34D;
+    -fx-font-size: 11px;
+    -fx-font-weight: 700;
+    -fx-padding: 2 8 2 8;
+}
+
+.kpi-delta-purple {
+    -fx-background-color: rgba(168, 85, 247, 0.22);
+    -fx-border-color: rgba(168, 85, 247, 0.54);
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-text-fill: #E9D5FF;
+    -fx-font-size: 11px;
+    -fx-font-weight: 700;
+    -fx-padding: 2 8 2 8;
+}
+
+.section-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #FFFFFF;
+}
+
+.section-subtitle {
+    -fx-font-size: 12px;
+    -fx-text-fill: -ig-text-muted;
+}
+
+/* ==================== CHARTS (CERO DROPSHADOW) ==================== */
+.chart {
+    -fx-background-color: transparent;
+    -fx-padding: 6 4 0 0;
+}
+
+.chart-plot-background {
+    -fx-background-color: transparent;
+}
+
+.chart-vertical-grid-lines {
+    -fx-stroke: rgba(255, 255, 255, 0.05);
+}
+
+.chart-horizontal-grid-lines {
+    -fx-stroke: rgba(255, 255, 255, 0.11);
+    -fx-stroke-dash-array: 4 4;
+}
+
+.axis {
+    -fx-tick-label-fill: rgba(224, 218, 245, 0.78);
+    -fx-font-size: 11px;
+}
+
+.axis-label {
+    -fx-text-fill: -ig-text-secondary;
+}
+
+.chart-legend {
+    -fx-background-color: transparent;
+    -fx-padding: 6 0 0 0;
+}
+
+.chart-legend-item {
+    -fx-text-fill: #E4DDF8;
+    -fx-font-size: 11.5px;
+}
+
+.default-color0.chart-series-line {
+    -fx-stroke: -ig-accent-gold;
+    -fx-stroke-width: 3px;
+}
+
+.default-color1.chart-series-line {
+    -fx-stroke: -ig-accent-purple;
+    -fx-stroke-width: 3px;
+}
+
+.default-color0.chart-line-symbol {
+    -fx-background-color: -ig-accent-gold-bright, #140D2A;
+    -fx-background-radius: 6px;
+    -fx-padding: 4px;
+}
+
+.default-color1.chart-line-symbol {
+    -fx-background-color: #C084FC, #140D2A;
+    -fx-background-radius: 6px;
+    -fx-padding: 4px;
+}
+
+.default-color0.chart-bar {
+    -fx-bar-fill: -ig-accent-purple;
+    -fx-background-color: linear-gradient(to top, -ig-accent-purple-deep, #C084FC);
+    -fx-background-insets: 0;
+    -fx-background-radius: 6 6 0 0;
+}
+
+.default-color1.chart-bar {
+    -fx-bar-fill: #F59E0B;
+    -fx-background-color: linear-gradient(to top, #D97706, #FCD34D);
+    -fx-background-insets: 0;
+    -fx-background-radius: 6 6 0 0;
+}
+
+/* ==================== CONTROLES DE FORMULARIO (LIQUID GLASS SIN FBO) ==================== */
+.field-label {
+    -fx-text-fill: -ig-text-secondary;
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+}
+
+.text-field, .password-field, .text-area, .combo-box, .date-picker, .spinner {
+    -fx-background-color:
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03)),
+        -ig-glass-input;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 10, 9;
+    -fx-text-fill: #FFFFFF;
+    -fx-prompt-text-fill: rgba(255, 255, 255, 0.45);
+    -fx-border-color: rgba(255, 255, 255, 0.22);
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-padding: 7 10 7 10;
+}
+
+.text-field:focused, .password-field:focused, .text-area:focused, .combo-box:focused, .date-picker:focused {
+    -fx-background-color:
+        linear-gradient(to bottom, rgba(168, 85, 247, 0.16), rgba(255, 255, 255, 0.05)),
+        rgba(14, 10, 32, 0.72);
+    -fx-border-color: linear-gradient(to right, rgba(216, 180, 254, 0.92), rgba(168, 85, 247, 0.85));
+    -fx-border-width: 1.3;
+}
+
+.text-area .content {
+    -fx-background-color: rgba(12, 8, 28, 0.45);
+    -fx-background-radius: 8;
+}
+
+.combo-box .list-cell {
+    -fx-text-fill: #FFFFFF;
+    -fx-background-color: transparent;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: -ig-glass-smoke;
+    -fx-background-radius: 12;
+    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.36), rgba(168, 85, 247, 0.34));
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-padding: 4;
+}
+
+.combo-box-popup .list-view .list-cell {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-text-fill: -ig-text-primary;
+    -fx-padding: 7 12 7 12;
+}
+
+.combo-box-popup .list-view .list-cell:hover,
+.combo-box-popup .list-view .list-cell:selected {
+    -fx-background-color: rgba(168, 85, 247, 0.38);
+    -fx-text-fill: #FFFFFF;
+}
+
+.date-picker .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.date-picker .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.date-picker .arrow-button .arrow {
+    -fx-background-color: #D8B4FE;
+}
+
+.date-picker-popup {
+    -fx-background-color: -ig-glass-smoke;
+    -fx-border-color: rgba(255, 255, 255, 0.28);
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+}
+
+.check-box {
+    -fx-text-fill: -ig-text-secondary;
+}
+
+.check-box .box {
+    -fx-background-color: rgba(255, 255, 255, 0.08);
+    -fx-border-color: rgba(255, 255, 255, 0.32);
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+}
+
+.check-box:hover .box {
+    -fx-border-color: rgba(216, 180, 254, 0.72);
+}
+
+.check-box:selected .box {
+    -fx-background-color: -ig-accent-purple;
+    -fx-border-color: rgba(233, 213, 255, 0.85);
+}
+
+.check-box:selected .mark {
+    -fx-background-color: #FFFFFF;
+}
+
+/* ==================== BOTONES LIQUID GLASS (CERO DROPSHADOW) ==================== */
+.btn-primary {
+    -fx-background-color:
+        linear-gradient(to right, #9333EA, -ig-accent-purple-deep),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.00) 52%);
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 11, 10;
+    -fx-border-color: rgba(233, 213, 255, 0.45);
+    -fx-border-radius: 11;
+    -fx-border-width: 1;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: 700;
+    -fx-padding: 9 18 9 18;
+    -fx-cursor: hand;
+}
+
+.btn-primary:hover {
+    -fx-background-color:
+        linear-gradient(to right, -ig-accent-purple, #8B5CF6),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.00) 55%);
+    -fx-border-color: rgba(255, 255, 255, 0.70);
+}
+
+.btn-gold {
+    -fx-background-color:
+        linear-gradient(to right, #F59E0B, #D97706),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.00) 50%);
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 11, 10;
+    -fx-border-color: rgba(254, 240, 138, 0.65);
+    -fx-border-radius: 11;
+    -fx-border-width: 1;
+    -fx-text-fill: #130B24;
+    -fx-font-weight: 800;
+    -fx-padding: 9 18 9 18;
+    -fx-cursor: hand;
+}
+
+.btn-gold:hover {
+    -fx-background-color:
+        linear-gradient(to right, #FBBF24, #F59E0B),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.00) 50%);
+    -fx-border-color: #FEF08A;
+}
+
+.btn-secondary {
+    -fx-background-color:
+        linear-gradient(to bottom right, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05)),
+        rgba(18, 12, 38, 0.44);
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 11, 10;
+    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.14));
+    -fx-border-radius: 11;
+    -fx-border-width: 1;
+    -fx-text-fill: #F2EEFF;
+    -fx-font-weight: 600;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.btn-secondary:hover {
+    -fx-background-color:
+        linear-gradient(to bottom right, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.08)),
+        rgba(28, 20, 56, 0.52);
+    -fx-border-color: rgba(216, 180, 254, 0.65);
+}
+
+.btn-danger {
+    -fx-background-color: rgba(239, 68, 68, 0.18);
+    -fx-border-color: rgba(248, 113, 113, 0.55);
+    -fx-border-radius: 11;
+    -fx-background-radius: 11;
+    -fx-text-fill: #FCA5A5;
+    -fx-font-weight: 700;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.btn-danger:hover {
+    -fx-background-color: rgba(239, 68, 68, 0.34);
+    -fx-border-color: #FCA5A5;
+    -fx-text-fill: #FFFFFF;
+}
+
+.btn-success {
+    -fx-background-color: rgba(16, 185, 129, 0.20);
+    -fx-border-color: rgba(52, 211, 153, 0.55);
+    -fx-border-radius: 11;
+    -fx-background-radius: 11;
+    -fx-text-fill: #6EE7B7;
+    -fx-font-weight: 700;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.btn-success:hover {
+    -fx-background-color: rgba(16, 185, 129, 0.35);
+    -fx-border-color: #6EE7B7;
+    -fx-text-fill: #FFFFFF;
+}
+
+.link-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: #C084FC;
+    -fx-font-weight: 600;
+    -fx-cursor: hand;
+    -fx-padding: 2 6 2 6;
+}
+
+.link-btn:hover {
+    -fx-text-fill: -ig-accent-gold-bright;
+    -fx-underline: true;
+}
+
+/* ==================== TABLEVIEW (MINIMAL LIQUID GLASS — SIN LÍNEAS VERTICALES) ==================== */
+.table-view {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 0;
+    -fx-table-cell-border-color: transparent;
+}
+
+.table-view:focused {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.table-view .virtual-flow,
+.table-view .virtual-flow .clipped-container,
+.table-view .virtual-flow .sheet {
+    -fx-background-color: transparent;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent rgba(255, 255, 255, 0.14) transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 0 0 4 0;
+}
+
+.table-view .column-header-background .filler,
+.table-view .corner {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.table-view .column-header {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-size: 36px;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: -ig-text-muted;
+    -fx-font-weight: 600;
+    -fx-font-size: 12.2px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 10 0 10;
+}
+
+.table-view .table-row-cell {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent rgba(255, 255, 255, 0.10) transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-cell-size: 46px;
+    -fx-table-cell-border-color: transparent;
+}
+
+.table-view .table-row-cell:odd {
+    -fx-background-color: transparent;
+}
+
+.table-view .table-row-cell:filled:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.06);
+}
+
+.table-view .table-row-cell:filled:selected {
+    -fx-background-color: rgba(168, 85, 247, 0.24);
+    -fx-border-color: transparent transparent rgba(168, 85, 247, 0.48) transparent;
+}
+
+.table-view .table-row-cell:empty {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+}
+
+.table-view .table-cell {
+    -fx-text-fill: #EFEBF9;
+    -fx-font-size: 13px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 10 0 10;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+}
+
+.table-view .table-row-cell:empty .table-cell {
+    -fx-border-width: 0;
+    -fx-background-color: transparent;
+}
+
+.table-view .placeholder .label {
+    -fx-text-fill: rgba(212, 204, 238, 0.55);
+}
+
+/* ==================== STATUS BADGES ==================== */
+.badge-active {
+    -fx-background-color: rgba(20, 184, 166, 0.24);
+    -fx-border-color: #2DD4BF;
+    -fx-border-width: 1.1;
+    -fx-text-fill: #5EEAD4;
+    -fx-background-radius: 16;
+    -fx-border-radius: 16;
+    -fx-padding: 4 14 4 14;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: 700;
+}
+
+.badge-inactive {
+    -fx-background-color: rgba(220, 38, 38, 0.24);
+    -fx-border-color: #F87171;
+    -fx-border-width: 1.1;
+    -fx-text-fill: #FCA5A5;
+    -fx-background-radius: 16;
+    -fx-border-radius: 16;
+    -fx-padding: 4 14 4 14;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: 700;
+}
+
+.badge-warning {
+    -fx-background-color: rgba(217, 119, 6, 0.24);
+    -fx-border-color: #FBBF24;
+    -fx-border-width: 1.1;
+    -fx-text-fill: -ig-accent-gold-bright;
+    -fx-background-radius: 16;
+    -fx-border-radius: 16;
+    -fx-padding: 4 14 4 14;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: 700;
+}
+
+.badge-info {
+    -fx-background-color: rgba(147, 51, 234, 0.24);
+    -fx-border-color: #C084FC;
+    -fx-border-width: 1.1;
+    -fx-text-fill: #E9D5FF;
+    -fx-background-radius: 16;
+    -fx-border-radius: 16;
+    -fx-padding: 4 14 4 14;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: 700;
+}
+
+/* ==================== TABS (BURBUJAS FLOTANTES LIQUID GLASS) ==================== */
+.tab-pane {
+    -fx-tab-min-height: 36px;
+    -fx-tab-max-height: 40px;
+}
+
+.tab-pane > .tab-header-area {
+    -fx-padding: 0 0 8 0;
+}
+
+.tab-pane > .tab-header-area > .tab-header-background {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab {
+    -fx-background-color:
+        linear-gradient(to bottom right, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.07) 100%),
+        rgba(14, 10, 32, 0.46),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.00) 45%);
+    -fx-background-insets: 0 10 0 0, 1 11 1 1, 1 11 1 1;
+    -fx-background-radius: 20, 19, 19;
+    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.24) 100%);
+    -fx-border-insets: 0 10 0 0;
+    -fx-border-radius: 20;
+    -fx-border-width: 1.1;
+    -fx-padding: 6 24 6 16;
+    -fx-cursor: hand;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab:hover {
+    -fx-background-color:
+        linear-gradient(to bottom right, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.07) 55%, rgba(255, 255, 255, 0.11) 100%),
+        rgba(20, 14, 44, 0.50),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.00) 45%);
+    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.62), rgba(216, 180, 254, 0.42));
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab:selected {
+    -fx-background-color:
+        linear-gradient(to right, rgba(168, 85, 247, 0.44) 0%, rgba(124, 58, 237, 0.28) 100%),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.00) 50%);
+    -fx-background-insets: 0 10 0 0, 1 11 1 1;
+    -fx-background-radius: 20, 19;
+    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.72) 0%, rgba(216, 180, 254, 0.65) 55%, rgba(168, 85, 247, 0.55) 100%);
+    -fx-border-insets: 0 10 0 0;
+    -fx-border-radius: 20;
+    -fx-border-width: 1.25;
+}
+
+.tab-pane:focused > .tab-header-area > .headers-region > .tab:selected .focus-indicator {
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+}
+
+.tab-pane .tab .tab-label {
+    -fx-text-fill: -ig-text-secondary;
+    -fx-font-weight: 600;
+    -fx-font-size: 12.8px;
+}
+
+.tab-pane .tab:selected .tab-label {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: 700;
+}
+
+/* ==================== LOGIN & DIALOGS (LIQUID GLASS SIN FBO) ==================== */
+.login-card {
+    -fx-background-color:
+        linear-gradient(to bottom right, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 55%, rgba(255, 255, 255, 0.08) 100%),
+        rgba(14, 10, 34, 0.54),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.00) 24%);
+    -fx-background-insets: 0, 1, 1;
+    -fx-background-radius: 22, 21, 21;
+    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.16) 48%, rgba(192, 132, 252, 0.44) 100%);
+    -fx-border-radius: 22;
+    -fx-border-width: 1.2;
+    -fx-padding: 34 38 32 38;
+}
+
+.login-bg-scrim {
+    -fx-background-color: linear-gradient(
+        to right,
+        rgba(7, 5, 18, 0.08) 0%,
+        rgba(7, 5, 18, 0.14) 50%,
+        rgba(10, 6, 24, 0.52) 78%,
+        rgba(7, 5, 18, 0.68) 100%
+    );
+}
+
+.login-glass-card {
+    -fx-background-color:
+        linear-gradient(to bottom right, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.06) 46%, rgba(168, 85, 247, 0.10) 100%),
+        rgba(14, 10, 32, 0.62),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.00) 26%);
+    -fx-background-insets: 0, 1, 1;
+    -fx-background-radius: 24, 23, 23;
+    -fx-border-color: linear-gradient(
+        to bottom right,
+        rgba(255, 255, 255, 0.72) 0%,
+        rgba(216, 180, 254, 0.34) 45%,
+        rgba(255, 255, 255, 0.56) 100%
+    );
+    -fx-border-radius: 24;
+    -fx-border-width: 1.4;
+    -fx-padding: 26 30 24 30;
+}
+
+.login-glass-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #FFFFFF;
+}
+
+.login-glass-subtitle {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: rgba(236, 229, 255, 0.84);
+}
+
+.login-input-pill {
+    -fx-background-color: rgba(11, 8, 26, 0.68);
+    -fx-background-radius: 14;
+    -fx-border-radius: 14;
+    -fx-border-width: 1.35;
+    -fx-padding: 4 12 4 14;
+}
+
+.login-input-pill-cyan {
+    -fx-border-color: rgba(56, 189, 248, 0.72);
+}
+
+.login-input-pill-cyan:focus-within,
+.login-input-pill-cyan:hover {
+    -fx-border-color: #38BDF8;
+    -fx-background-color: rgba(14, 11, 34, 0.80);
+}
+
+.login-input-pill-purple {
+    -fx-border-color: rgba(168, 85, 247, 0.76);
+}
+
+.login-input-pill-purple:focus-within,
+.login-input-pill-purple:hover {
+    -fx-border-color: #C084FC;
+    -fx-background-color: rgba(14, 11, 34, 0.80);
+}
+
+.login-pill-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: #FFFFFF;
+    -fx-prompt-text-fill: rgba(226, 220, 248, 0.62);
+    -fx-font-size: 13.5px;
+    -fx-padding: 8 4 8 2;
+}
+
+.login-pill-field:focused {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.login-show-pass-btn {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: rgba(226, 220, 248, 0.78);
+    -fx-font-size: 11.5px;
+    -fx-font-weight: 600;
+    -fx-padding: 4 6 4 6;
+    -fx-cursor: hand;
+}
+
+.login-show-pass-btn:hover {
+    -fx-text-fill: #FFFFFF;
+}
+
+.btn-login-cta {
+    -fx-background-color: linear-gradient(to right, #FDE047 0%, #F59E0B 52%, #EA580C 100%);
+    -fx-background-radius: 14;
+    -fx-border-color: rgba(255, 255, 255, 0.45);
+    -fx-border-radius: 14;
+    -fx-border-width: 1;
+    -fx-text-fill: #140B24;
+    -fx-font-size: 14.5px;
+    -fx-font-weight: 900;
+    -fx-padding: 12 20 12 20;
+    -fx-cursor: hand;
+}
+
+.btn-login-cta:hover {
+    -fx-background-color: linear-gradient(to right, #FEF08A 0%, #FBBF24 52%, #F97316 100%);
+    -fx-border-color: rgba(255, 255, 255, 0.75);
+}
+
+.btn-login-cta:pressed {
+    -fx-background-color: linear-gradient(to right, #EAB308 0%, #D97706 100%);
+}
+
+.login-glass-pill-btn {
+    -fx-background-color: rgba(255, 255, 255, 0.10);
+    -fx-border-color: rgba(255, 255, 255, 0.30);
+    -fx-background-radius: 11;
+    -fx-border-radius: 11;
+    -fx-border-width: 1;
+    -fx-text-fill: #F5F3FF;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: 600;
+    -fx-padding: 6 12 6 12;
+    -fx-cursor: hand;
+}
+
+.login-glass-pill-btn:hover {
+    -fx-background-color: rgba(168, 85, 247, 0.28);
+    -fx-border-color: rgba(216, 180, 254, 0.70);
+}
+
+.login-hint-label {
+    -fx-text-fill: rgba(216, 208, 242, 0.72);
+    -fx-font-size: 11px;
+}
+
+.material-dialog {
+    -fx-background-color: -ig-glass-smoke;
+    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.36), rgba(168, 85, 247, 0.36));
+    -fx-border-width: 1;
+}
+
+.material-dialog .header-panel {
+    -fx-background-color: rgba(255, 255, 255, 0.05);
+    -fx-border-color: transparent transparent rgba(255, 255, 255, 0.12) transparent;
+}
+
+.material-dialog .label,
+.material-dialog .content.label {
+    -fx-text-fill: -ig-text-primary;
+}
+
+.material-dialog .button-bar .button {
+    -fx-background-color: linear-gradient(to right, #9333EA, -ig-accent-purple-deep);
+    -fx-border-color: rgba(233, 213, 255, 0.42);
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: 700;
+}
+
+/* ==================== SCROLLBARS ==================== */
+.scroll-bar:vertical, .scroll-bar:horizontal {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: rgba(255, 255, 255, 0.22);
+    -fx-background-radius: 8;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: rgba(168, 85, 247, 0.58);
+}
+
+.scroll-bar .increment-button, .scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}

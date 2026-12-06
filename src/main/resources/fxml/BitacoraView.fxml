@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/25"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.infinitygym.controller.BitacoraController"
+      spacing="16">
+
+    <VBox styleClass="surface-card" spacing="12" VBox.vgrow="ALWAYS">
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <VBox spacing="2" HBox.hgrow="ALWAYS">
+                <Label text="Bitácora de Auditoría del Sistema" styleClass="section-title"/>
+                <Label text="Registro inmutable de todas las acciones CRUD, logins y eliminados lógicos" styleClass="section-subtitle"/>
+            </VBox>
+            <TextField fx:id="txtBuscar" promptText="Filtrar tabla, acción o usuario..." prefWidth="260" onKeyReleased="#cargarDatos"/>
+            <Button text="Actualizar" onAction="#cargarDatos" styleClass="btn-secondary"/>
+            <Button text="Exportar PDF" onAction="#handleExportarPdf" styleClass="btn-gold"/>
+        </HBox>
+
+        <TableView fx:id="tblBitacora" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="colId" text="ID" prefWidth="60"/>
+                <TableColumn fx:id="colFecha" text="Fecha y Hora" prefWidth="155"/>
+                <TableColumn fx:id="colUsuario" text="Usuario" prefWidth="120"/>
+                <TableColumn fx:id="colTabla" text="Tabla Afectada" prefWidth="140"/>
+                <TableColumn fx:id="colAccion" text="Acción" prefWidth="145"/>
+                <TableColumn fx:id="colDescripcion" text="Descripción" prefWidth="340"/>
+            </columns>
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>
+            </columnResizePolicy>
+        </TableView>
+    </VBox>
+</VBox>

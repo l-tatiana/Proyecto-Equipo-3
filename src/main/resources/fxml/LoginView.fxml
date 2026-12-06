@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+
+<StackPane fx:id="loginRoot"
+           xmlns="http://javafx.com/javafx/25"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.infinitygym.controller.LoginController"
+           styleClass="root">
+
+    <!-- Fondo panorámico a pantalla completa (hombre y mujer a la izquierda-centro) -->
+    <ImageView fx:id="imgPortada" managed="false" preserveRatio="false" smooth="true"/>
+
+    <!-- Degradado sutil hacia la derecha para máximo contraste del cristal -->
+    <Pane styleClass="login-bg-scrim" mouseTransparent="true"/>
+
+    <!-- Tarjeta translúcida flotante al frente en el lado derecho -->
+    <HBox alignment="CENTER_RIGHT" fillHeight="false">
+        <padding><Insets top="28" right="48" bottom="28" left="28"/></padding>
+
+        <VBox fx:id="loginGlassCard" alignment="CENTER" spacing="14"
+              prefWidth="376" minWidth="350" maxWidth="390"
+              styleClass="login-glass-card">
+
+            <!-- Logo Infinity Gym -->
+            <VBox alignment="CENTER" spacing="4">
+                <StackPane fx:id="logoContainer" prefHeight="112" prefWidth="182"/>
+                <Label text="Iniciar Sesión" styleClass="login-glass-title"/>
+                <Label text="Bienvenido de nuevo · Infinity Gym" styleClass="login-glass-subtitle"/>
+            </VBox>
+
+            <VBox spacing="12" fillWidth="true">
+                <!-- Campo Usuario con ícono integrado -->
+                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="login-input-pill, login-input-pill-cyan">
+                    <StackPane fx:id="icoInputUsuario" prefWidth="20" prefHeight="20"/>
+                    <TextField fx:id="txtUsuario" promptText="Usuario (Ej. admin)"
+                               onAction="#handleLogin" HBox.hgrow="ALWAYS" styleClass="login-pill-field"/>
+                </HBox>
+
+                <!-- Campo Contraseña con ícono integrado + botón mostrar -->
+                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="login-input-pill, login-input-pill-purple">
+                    <StackPane fx:id="icoInputPassword" prefWidth="20" prefHeight="20"/>
+                    <StackPane HBox.hgrow="ALWAYS">
+                        <PasswordField fx:id="txtPassword" promptText="Contraseña"
+                                       onAction="#handleLogin" styleClass="login-pill-field"/>
+                        <TextField fx:id="txtPasswordVisible" promptText="Contraseña"
+                                   onAction="#handleLogin" visible="false" managed="false"
+                                   styleClass="login-pill-field"/>
+                    </StackPane>
+                    <Button fx:id="btnMostrarPass" text="mostrar" onAction="#handleTogglePassword"
+                            styleClass="login-show-pass-btn"/>
+                </HBox>
+
+                <Label fx:id="lblMensaje" wrapText="true" visible="false" managed="false"
+                       style="-fx-text-fill: #FCA5A5; -fx-font-size: 12px; -fx-font-weight: 600;"/>
+
+                <!-- Botón principal INGRESAR -->
+                <Button fx:id="btnIngresar" text="INGRESAR" onAction="#handleLogin"
+                        maxWidth="Infinity" styleClass="btn-login-cta"/>
+            </VBox>
+
+            <Separator opacity="0.22"/>
+
+            <!-- Estado BD y configuración -->
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <Label fx:id="lblEstadoConexion" text="MySQL 3306 · proyecto_gimnasio_bd"
+                       style="-fx-text-fill: #C8BFE6; -fx-font-size: 11px;" HBox.hgrow="ALWAYS"/>
+                <Button fx:id="btnConfigurarBD" text="Configurar BD" onAction="#handleConfigurarBD"
+                        styleClass="login-glass-pill-btn"/>
+            </HBox>
+
+            <Label text="Credencial inicial (seed): admin / admin123" styleClass="login-hint-label"/>
+        </VBox>
+    </HBox>
+</StackPane>

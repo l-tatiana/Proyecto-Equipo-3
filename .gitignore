@@ -1,0 +1,33 @@
+# Maven build output
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+
+# Java / Logs
+*.class
+*.log
+hs_err_pid*
+replay_pid*
+
+# NetBeans / IDEs
+nbproject/private/
+nb-configuration.xml
+.nb-gradle/
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Credenciales locales de base de datos (usar db.properties.example como plantilla)
+src/main/resources/config/db.properties
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

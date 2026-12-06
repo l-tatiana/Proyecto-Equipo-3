@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.image.ImageView?>
+
+
+<VBox xmlns="http://javafx.com/javafx/25"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.infinitygym.controller.PersonalController"
+      spacing="14">
+
+    <VBox styleClass="surface-card" spacing="12">
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <Label text="Personal, Entrenadores y Cuentas de Usuario" styleClass="section-title" HBox.hgrow="ALWAYS"/>
+            <TextField fx:id="txtBuscar" promptText="Buscar nombre, identidad o rol..." prefWidth="240" onKeyReleased="#cargarDatos"/>
+            <CheckBox fx:id="chkMostrarInactivos" text="Mostrar inactivos" onAction="#cargarDatos"/>
+        </HBox>
+
+        <HBox spacing="18" alignment="CENTER_LEFT">
+            <!-- Panel de Fotografía de Perfil -->
+            <VBox alignment="CENTER" spacing="6" minWidth="156" prefWidth="162">
+                <StackPane styleClass="avatar-frame" maxWidth="86" maxHeight="86" prefWidth="86" prefHeight="86">
+                    <ImageView fx:id="imgFoto" fitWidth="76" fitHeight="76" preserveRatio="false" smooth="true"/>
+                </StackPane>
+                <HBox spacing="6" alignment="CENTER">
+                    <Button fx:id="btnCambiarFoto" text="Cambiar foto" minWidth="-Infinity" onAction="#handleCambiarFoto" styleClass="btn-secondary, btn-photo-sm"/>
+                    <Button fx:id="btnQuitarFoto" text="✕" minWidth="-Infinity" onAction="#handleQuitarFoto" styleClass="btn-danger, btn-photo-icon">
+                        <tooltip><Tooltip text="Quitar fotografía"/></tooltip>
+                    </Button>
+                </HBox>
+                <Label fx:id="lblNombreFoto" text="Sin foto" styleClass="photo-filename-label" maxWidth="152" ellipsisString="..."/>
+            </VBox>
+
+            <GridPane hgap="12" vgap="9" HBox.hgrow="ALWAYS">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="20"/>
+                <ColumnConstraints percentWidth="20"/>
+                <ColumnConstraints percentWidth="20"/>
+                <ColumnConstraints percentWidth="20"/>
+                <ColumnConstraints percentWidth="20"/>
+            </columnConstraints>
+
+            <!-- Fila 1 -->
+            <VBox spacing="3" GridPane.rowIndex="0" GridPane.columnIndex="0">
+                <Label text="N° Identidad *" styleClass="field-label"/>
+                <TextField fx:id="txtIdentidad" promptText="0801-1996-00002"/>
+            </VBox>
+            <VBox spacing="3" GridPane.rowIndex="0" GridPane.columnIndex="1">
+                <Label text="Nombres *" styleClass="field-label"/>
+                <TextField fx:id="txtNombres"/>
+            </VBox>
+            <VBox spacing="3" GridPane.rowIndex="0" GridPane.columnIndex="2">
+                <Label text="Apellidos *" styleClass="field-label"/>
+                <TextField fx:id="txtApellidos"/>
+            </VBox>
+            <VBox spacing="3" GridPane.rowIndex="0" GridPane.columnIndex="3">
+                <Label text="Teléfono *" styleClass="field-label"/>
+                <TextField fx:id="txtTelefono"/>
+            </VBox>
+            <VBox spacing="3" GridPane.rowIndex="0" GridPane.columnIndex="4">
+                <Label text="Correo *" styleClass="field-label"/>
+                <TextField fx:id="txtCorreo"/>
+            </VBox>
+
+            <!-- Fila 2 -->
+            <VBox spacing="3" GridPane.rowIndex="1" GridPane.columnIndex="0">
+                <Label text="Sexo *" styleClass="field-label"/>
+                <ComboBox fx:id="cmbSexo" maxWidth="Infinity" promptText="Seleccionar"/>
+            </VBox>
+            <VBox spacing="3" GridPane.rowIndex="1" GridPane.columnIndex="1">
+                <Label text="Rol *" styleClass="field-label"/>
+                <ComboBox fx:id="cmbRol" maxWidth="Infinity" promptText="Seleccionar"/>
+            </VBox>
+            <VBox spacing="3" GridPane.rowIndex="1" GridPane.columnIndex="2">
+                <Label text="Especialidad (si es Entrenador)" styleClass="field-label"/>
+                <TextField fx:id="txtEspecialidad" promptText="Opcional: Funcional / Yoga"/>
+            </VBox>
+            <VBox spacing="3" GridPane.rowIndex="1" GridPane.columnIndex="3">
+                <Label text="Usuario de Acceso (opcional)" styleClass="field-label"/>
+                <TextField fx:id="txtUsuario" promptText="Ej. recepcion1"/>
+            </VBox>
+            <VBox spacing="3" GridPane.rowIndex="1" GridPane.columnIndex="4">
+                <Label text="Contraseña (hash PBKDF2)" styleClass="field-label"/>
+                <PasswordField fx:id="txtPassword" promptText="Dejar vacío para no cambiar"/>
+            </VBox>
+            </GridPane>
+        </HBox>
+
+        <HBox spacing="10">
+            <Button fx:id="btnGuardar" text="Registrar Empleado" onAction="#handleGuardar" styleClass="btn-primary"/>
+            <Button text="Limpiar" onAction="#handleLimpiar" styleClass="btn-secondary"/>
+            <Button fx:id="btnEstado" text="Eliminar (Lógico)" onAction="#handleCambiarEstado" styleClass="btn-danger"/>
+        </HBox>
+    </VBox>
+
+    <VBox styleClass="surface-card" VBox.vgrow="ALWAYS">
+        <TableView fx:id="tblEmpleados" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="colId" text="ID" prefWidth="55"/>
+                <TableColumn fx:id="colIdentidad" text="Identidad" prefWidth="135"/>
+                <TableColumn fx:id="colNombre" text="Nombre Completo" prefWidth="200"/>
+                <TableColumn fx:id="colRol" text="Rol" prefWidth="120"/>
+                <TableColumn fx:id="colEspecialidad" text="Entrenador / Especialidad" prefWidth="170"/>
+                <TableColumn fx:id="colUsuario" text="Usuario" prefWidth="115"/>
+                <TableColumn fx:id="colEstado" text="Estado" prefWidth="105"/>
+            </columns>
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>
+            </columnResizePolicy>
+        </TableView>
+    </VBox>
+</VBox>

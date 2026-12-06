@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<TabPane xmlns="http://javafx.com/javafx/25"
+         xmlns:fx="http://javafx.com/fxml/1"
+         fx:controller="com.infinitygym.controller.ClasesHorariosController"
+         tabClosingPolicy="UNAVAILABLE">
+
+    <!-- TAB 1: HORARIOS DE CLASE -->
+    <Tab text="Programación de Horarios">
+        <VBox spacing="14">
+            <padding><Insets top="14"/></padding>
+
+            <VBox styleClass="surface-card" spacing="12">
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <Label text="Horarios de Clases Grupales" styleClass="section-title" HBox.hgrow="ALWAYS"/>
+                    <CheckBox fx:id="chkHorariosInactivos" text="Mostrar inactivos" onAction="#cargarHorarios"/>
+                </HBox>
+
+                <GridPane hgap="12" vgap="10">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="22"/>
+                        <ColumnConstraints percentWidth="24"/>
+                        <ColumnConstraints percentWidth="18"/>
+                        <ColumnConstraints percentWidth="12"/>
+                        <ColumnConstraints percentWidth="12"/>
+                        <ColumnConstraints percentWidth="12"/>
+                    </columnConstraints>
+
+                    <VBox spacing="4" GridPane.columnIndex="0">
+                        <Label text="Clase *" styleClass="field-label"/>
+                        <ComboBox fx:id="cmbClase" maxWidth="Infinity" promptText="Seleccionar"/>
+                    </VBox>
+                    <VBox spacing="4" GridPane.columnIndex="1">
+                        <Label text="Entrenador *" styleClass="field-label"/>
+                        <ComboBox fx:id="cmbEntrenador" maxWidth="Infinity" promptText="Seleccionar"/>
+                    </VBox>
+                    <VBox spacing="4" GridPane.columnIndex="2">
+                        <Label text="Día(s) *" styleClass="field-label"/>
+                        <TextField fx:id="txtDia" promptText="Lunes y Miércoles"/>
+                    </VBox>
+                    <VBox spacing="4" GridPane.columnIndex="3">
+                        <Label text="Inicio (HH:mm) *" styleClass="field-label"/>
+                        <TextField fx:id="txtHoraInicio" promptText="07:00"/>
+                    </VBox>
+                    <VBox spacing="4" GridPane.columnIndex="4">
+                        <Label text="Fin (HH:mm) *" styleClass="field-label"/>
+                        <TextField fx:id="txtHoraFin" promptText="08:00"/>
+                    </VBox>
+                    <VBox spacing="4" GridPane.columnIndex="5">
+                        <Label text="Cupo Máx. *" styleClass="field-label"/>
+                        <TextField fx:id="txtCupo" promptText="20"/>
+                    </VBox>
+                </GridPane>
+
+                <HBox spacing="10">
+                    <Button fx:id="btnGuardarHorario" text="Guardar Horario" onAction="#handleGuardarHorario" styleClass="btn-primary"/>
+                    <Button text="Limpiar" onAction="#handleLimpiarHorario" styleClass="btn-secondary"/>
+                    <Button fx:id="btnEstadoHorario" text="Eliminar (Lógico)" onAction="#handleEstadoHorario" styleClass="btn-danger"/>
+                </HBox>
+            </VBox>
+
+            <VBox styleClass="surface-card" VBox.vgrow="ALWAYS">
+                <TableView fx:id="tblHorarios" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colHorId" text="ID" prefWidth="55"/>
+                        <TableColumn fx:id="colHorClase" text="Clase" prefWidth="170"/>
+                        <TableColumn fx:id="colHorEntrenador" text="Entrenador" prefWidth="180"/>
+                        <TableColumn fx:id="colHorDia" text="Día" prefWidth="140"/>
+                        <TableColumn fx:id="colHorHora" text="Horario" prefWidth="120"/>
+                        <TableColumn fx:id="colHorCupo" text="Inscritos / Cupo" prefWidth="125"/>
+                        <TableColumn fx:id="colHorEstado" text="Estado" prefWidth="105"/>
+                    </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>
+                    </columnResizePolicy>
+                </TableView>
+            </VBox>
+        </VBox>
+    </Tab>
+
+    <!-- TAB 2: INSCRIPCIONES -->
+    <Tab text="Inscripciones de Socios">
+        <VBox spacing="14">
+            <padding><Insets top="14"/></padding>
+
+            <VBox styleClass="surface-card" spacing="12">
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <Label text="Inscribir Socio en Horario de Clase" styleClass="section-title" HBox.hgrow="ALWAYS"/>
+                    <CheckBox fx:id="chkInscripcionesInactivas" text="Mostrar canceladas" onAction="#cargarInscripciones"/>
+                </HBox>
+
+                <HBox spacing="12" alignment="BOTTOM_LEFT">
+                    <VBox spacing="4" HBox.hgrow="ALWAYS">
+                        <Label text="Horario de Clase *" styleClass="field-label"/>
+                        <ComboBox fx:id="cmbHorarioInscripcion" maxWidth="Infinity" promptText="Seleccionar horario"/>
+                    </VBox>
+                    <VBox spacing="4" HBox.hgrow="ALWAYS">
+                        <Label text="Socio *" styleClass="field-label"/>
+                        <ComboBox fx:id="cmbSocioInscripcion" maxWidth="Infinity" promptText="Seleccionar socio"/>
+                    </VBox>
+                    <Button text="Inscribir Socio" onAction="#handleInscribir" styleClass="btn-gold"/>
+                    <Button fx:id="btnEstadoInscripcion" text="Cancelar (Lógico)" onAction="#handleEstadoInscripcion" styleClass="btn-danger"/>
+                </HBox>
+            </VBox>
+
+            <VBox styleClass="surface-card" VBox.vgrow="ALWAYS">
+                <TableView fx:id="tblInscripciones" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colInsId" text="ID" prefWidth="60"/>
+                        <TableColumn fx:id="colInsFecha" text="Fecha Inscripción" prefWidth="140"/>
+                        <TableColumn fx:id="colInsSocio" text="Socio" prefWidth="230"/>
+                        <TableColumn fx:id="colInsHorario" text="Clase / Horario" prefWidth="290"/>
+                        <TableColumn fx:id="colInsEstado" text="Estado" prefWidth="115"/>
+                    </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>
+                    </columnResizePolicy>
+                </TableView>
+            </VBox>
+        </VBox>
+    </Tab>
+</TabPane>

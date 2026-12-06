@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<TabPane fx:id="tabPaneCaja"
+         xmlns="http://javafx.com/javafx/25"
+         xmlns:fx="http://javafx.com/fxml/1"
+         fx:controller="com.infinitygym.controller.PagosCajaController"
+         tabClosingPolicy="UNAVAILABLE">
+
+    <!-- TAB 1: PAGOS DE MEMBRESÍAS -->
+    <Tab fx:id="tabPagosMembresia" text="Pagos de Membresías">
+        <VBox spacing="14">
+            <padding><Insets top="14"/></padding>
+
+            <VBox styleClass="surface-card" spacing="12">
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <Label text="Registrar Pago de Membresía" styleClass="section-title" HBox.hgrow="ALWAYS"/>
+                    <CheckBox fx:id="chkPagosInactivos" text="Mostrar anulados (lógico)" onAction="#cargarPagos"/>
+                </HBox>
+
+                <GridPane hgap="12" vgap="10">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="36"/>
+                        <ColumnConstraints percentWidth="24"/>
+                        <ColumnConstraints percentWidth="20"/>
+                        <ColumnConstraints percentWidth="20"/>
+                    </columnConstraints>
+
+                    <VBox spacing="4" GridPane.columnIndex="0">
+                        <Label text="Plan de Membresía *" styleClass="field-label"/>
+                        <ComboBox fx:id="cmbMembresia" maxWidth="Infinity" promptText="Seleccionar membresía" onAction="#autocompletarMonto"/>
+                    </VBox>
+                    <VBox spacing="4" GridPane.columnIndex="1">
+                        <Label text="Método de Pago *" styleClass="field-label"/>
+                        <ComboBox fx:id="cmbMetodoPagoMemb" maxWidth="Infinity" promptText="Efectivo / Tarjeta"/>
+                    </VBox>
+                    <VBox spacing="4" GridPane.columnIndex="2">
+                        <Label text="Monto ($) *" styleClass="field-label"/>
+                        <TextField fx:id="txtMontoPago" promptText="55.00"/>
+                    </VBox>
+                    <VBox spacing="4" GridPane.columnIndex="3">
+                        <Label text="Período (Meses) *" styleClass="field-label"/>
+                        <TextField fx:id="txtPeriodoPago" text="1"/>
+                    </VBox>
+                </GridPane>
+
+                <HBox spacing="10">
+                    <Button text="Registrar Pago" onAction="#handleRegistrarPago" styleClass="btn-gold"/>
+                    <Button fx:id="btnEstadoPago" text="Anular Pago (Lógico)" onAction="#handleCambiarEstadoPago" styleClass="btn-danger"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="Recibo PDF" onAction="#handleReciboPagoPdf" styleClass="btn-secondary"/>
+                    <Button text="Reporte Financiero PDF" onAction="#handleReporteFinancieroPdf" styleClass="btn-primary"/>
+                </HBox>
+            </VBox>
+
+            <VBox styleClass="surface-card" VBox.vgrow="ALWAYS">
+                <TableView fx:id="tblPagos" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colPagoId" text="ID" prefWidth="60"/>
+                        <TableColumn fx:id="colPagoFecha" text="Fecha" prefWidth="150"/>
+                        <TableColumn fx:id="colPagoSocio" text="Socio" prefWidth="200"/>
+                        <TableColumn fx:id="colPagoPlan" text="Plan" prefWidth="175"/>
+                        <TableColumn fx:id="colPagoMetodo" text="Método" prefWidth="120"/>
+                        <TableColumn fx:id="colPagoMonto" text="Monto" prefWidth="105"/>
+                        <TableColumn fx:id="colPagoEstado" text="Estado" prefWidth="105"/>
+                    </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>
+                    </columnResizePolicy>
+                </TableView>
+            </VBox>
+        </VBox>
+    </Tab>
+
+    <!-- TAB 2: VENTAS DE TIENDA -->
+    <Tab fx:id="tabVentasTienda" text="Caja y Ventas de Tienda">
+        <VBox spacing="14">
+            <padding><Insets top="14"/></padding>
+
+            <VBox styleClass="surface-card" spacing="12">
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <Label text="Punto de Venta Rápido (Descuento Automático de Inventario)" styleClass="section-title" HBox.hgrow="ALWAYS"/>
+                    <CheckBox fx:id="chkVentasInactivas" text="Mostrar anuladas (lógico)" onAction="#cargarVentas"/>
+                </HBox>
+
+                <GridPane hgap="12" vgap="10">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="34"/>
+                        <ColumnConstraints percentWidth="12"/>
+                        <ColumnConstraints percentWidth="24"/>
+                        <ColumnConstraints percentWidth="30"/>
+                    </columnConstraints>
+
+                    <VBox spacing="4" GridPane.columnIndex="0">
+                        <Label text="Producto *" styleClass="field-label"/>
+                        <ComboBox fx:id="cmbProductoVenta" maxWidth="Infinity" promptText="Seleccionar producto"/>
+                    </VBox>
+                    <VBox spacing="4" GridPane.columnIndex="1">
+                        <Label text="Cant. *" styleClass="field-label"/>
+                        <TextField fx:id="txtCantidadVenta" text="1"/>
+                    </VBox>
+                    <VBox spacing="4" GridPane.columnIndex="2">
+                        <Label text="Método de Pago *" styleClass="field-label"/>
+                        <ComboBox fx:id="cmbMetodoPagoVenta" maxWidth="Infinity" promptText="Efectivo / Tarjeta"/>
+                    </VBox>
+                    <VBox spacing="4" GridPane.columnIndex="3">
+                        <Label text="Socio (Opcional)" styleClass="field-label"/>
+                        <ComboBox fx:id="cmbSocioVenta" maxWidth="Infinity" promptText="Cliente General"/>
+                    </VBox>
+                </GridPane>
+
+                <HBox spacing="10">
+                    <Button text="Cobrar y Registrar Venta" onAction="#handleRegistrarVenta" styleClass="btn-primary"/>
+                    <Button fx:id="btnEstadoVenta" text="Anular Venta (Lógico)" onAction="#handleCambiarEstadoVenta" styleClass="btn-danger"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="Recibo Venta PDF" onAction="#handleReciboVentaPdf" styleClass="btn-secondary"/>
+                    <Button text="Reporte Financiero PDF" onAction="#handleReporteFinancieroPdf" styleClass="btn-gold"/>
+                </HBox>
+            </VBox>
+
+            <VBox styleClass="surface-card" VBox.vgrow="ALWAYS">
+                <TableView fx:id="tblVentas" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colVentaId" text="ID" prefWidth="60"/>
+                        <TableColumn fx:id="colVentaFecha" text="Fecha y Hora" prefWidth="160"/>
+                        <TableColumn fx:id="colVentaCliente" text="Cliente / Socio" prefWidth="200"/>
+                        <TableColumn fx:id="colVentaEmpleado" text="Atendido por" prefWidth="180"/>
+                        <TableColumn fx:id="colVentaMetodo" text="Método" prefWidth="120"/>
+                        <TableColumn fx:id="colVentaTotal" text="Total" prefWidth="105"/>
+                        <TableColumn fx:id="colVentaEstado" text="Estado" prefWidth="105"/>
+                    </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>
+                    </columnResizePolicy>
+                </TableView>
+            </VBox>
+        </VBox>
+    </Tab>
+</TabPane>

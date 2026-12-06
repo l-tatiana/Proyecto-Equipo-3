@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/25"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.infinitygym.controller.DashboardController"
+            fitToWidth="true" hbarPolicy="NEVER" styleClass="content-scroll">
+
+    <VBox spacing="18">
+        <padding><Insets bottom="12"/></padding>
+
+        <!-- ==================== FILA 1: 4 TARJETAS KPI ==================== -->
+        <GridPane hgap="16" vgap="14">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+                <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+                <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+                <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+            </columnConstraints>
+
+            <!-- KPI 1: Miembros Activos -->
+            <HBox GridPane.columnIndex="0" styleClass="kpi-card" alignment="CENTER_LEFT" spacing="12">
+                <VBox spacing="6" HBox.hgrow="ALWAYS">
+                    <Label text="Miembros Activos" styleClass="kpi-title"/>
+                    <Label fx:id="lblKpiMiembros" text="0" styleClass="kpi-value"/>
+                    <Label fx:id="lblKpiMiembrosDelta" text="+0 este mes" styleClass="kpi-delta-gold"/>
+                </VBox>
+                <StackPane fx:id="ringMiembros"/>
+            </HBox>
+
+            <!-- KPI 2: Ingresos Mensuales -->
+            <HBox GridPane.columnIndex="1" styleClass="kpi-card, kpi-card-gold" alignment="CENTER_LEFT" spacing="12">
+                <VBox spacing="6" HBox.hgrow="ALWAYS">
+                    <Label text="Ingresos Mensuales" styleClass="kpi-title"/>
+                    <Label fx:id="lblKpiIngresos" text="\$0.00" styleClass="kpi-value"/>
+                    <Label fx:id="lblKpiIngresosDelta" text="0% vs mes ant." styleClass="kpi-delta-gold"/>
+                </VBox>
+                <StackPane fx:id="ringIngresos"/>
+            </HBox>
+
+            <!-- KPI 3: Check-ins Hoy -->
+            <HBox GridPane.columnIndex="2" styleClass="kpi-card" alignment="CENTER_LEFT" spacing="10">
+                <VBox spacing="6" HBox.hgrow="ALWAYS" minWidth="0">
+                    <Label text="Check-ins Hoy" styleClass="kpi-title"/>
+                    <Label fx:id="lblKpiCheckins" text="0" styleClass="kpi-value"/>
+                    <Label fx:id="lblKpiCheckinsDelta" text="Accesos hoy" styleClass="kpi-delta-purple"/>
+                </VBox>
+                <StackPane fx:id="ringCheckins"/>
+            </HBox>
+
+            <!-- KPI 4: Membresías Expirando -->
+            <HBox GridPane.columnIndex="3" styleClass="kpi-card, kpi-card-gold" alignment="CENTER_LEFT" spacing="10">
+                <VBox spacing="6" HBox.hgrow="ALWAYS" minWidth="0">
+                    <Label text="Por Expirar" styleClass="kpi-title"/>
+                    <Label fx:id="lblKpiExpirando" text="0" styleClass="kpi-value"/>
+                    <Label fx:id="lblKpiExpirandoDelta" text="Próximos 7 días" styleClass="kpi-delta-gold"/>
+                </VBox>
+                <StackPane fx:id="ringExpirando"/>
+            </HBox>
+        </GridPane>
+
+        <!-- ==================== FILA 2: GRÁFICO DE LÍNEA Y GRÁFICO DE BARRAS ==================== -->
+        <GridPane hgap="16" vgap="16">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="54" hgrow="ALWAYS"/>
+                <ColumnConstraints percentWidth="46" hgrow="ALWAYS"/>
+            </columnConstraints>
+
+            <!-- Gráfico de Líneas: Crecimiento de Miembros -->
+            <VBox GridPane.columnIndex="0" styleClass="surface-card" spacing="8">
+                <HBox alignment="CENTER_LEFT">
+                    <VBox spacing="2" HBox.hgrow="ALWAYS">
+                        <Label text="Crecimiento de Miembros" styleClass="section-title"/>
+                        <Label text="Altas de socios vs renovaciones de membresía (últimos 7 meses)" styleClass="section-subtitle"/>
+                    </VBox>
+                    <Label fx:id="lblBadgeCrecimiento" text="+0 nuevos" styleClass="kpi-delta-gold"/>
+                </HBox>
+
+                <LineChart fx:id="lineChartCrecimiento" prefHeight="255" animated="false" createSymbols="true">
+                    <xAxis>
+                        <CategoryAxis label="Mes"/>
+                    </xAxis>
+                    <yAxis>
+                        <NumberAxis label="Cantidad" autoRanging="true"/>
+                    </yAxis>
+                </LineChart>
+            </VBox>
+
+            <!-- Gráfico de Barras: Ingresos Membresías vs Tienda -->
+            <VBox GridPane.columnIndex="1" styleClass="surface-card" spacing="8">
+                <HBox alignment="CENTER_LEFT">
+                    <VBox spacing="2" HBox.hgrow="ALWAYS">
+                        <Label text="Ingresos por Canal" styleClass="section-title"/>
+                        <Label text="Comparativa mensual: Membresías vs Ventas de Tienda ($)" styleClass="section-subtitle"/>
+                    </VBox>
+                    <HBox spacing="8">
+                        <Button fx:id="btnRefrescarDashboard" text="Actualizar" minWidth="105" onAction="#cargarDatosDashboard"
+                                styleClass="btn-secondary"/>
+                        <Button fx:id="btnExportarDashboardPdf" text="PDF" minWidth="72" onAction="#handleExportarDashboardPdf"
+                                styleClass="btn-gold"/>
+                    </HBox>
+                </HBox>
+
+                <BarChart fx:id="barChartIngresos" prefHeight="255" animated="false" barGap="4" categoryGap="16">
+                    <xAxis>
+                        <CategoryAxis label="Mes"/>
+                    </xAxis>
+                    <yAxis>
+                        <NumberAxis label="Monto ($)" autoRanging="true"/>
+                    </yAxis>
+                </BarChart>
+            </VBox>
+        </GridPane>
+
+        <!-- ==================== FILA 3: CHECK-INS RECIENTES ==================== -->
+        <VBox styleClass="surface-card" spacing="12">
+            <HBox alignment="CENTER_LEFT">
+                <VBox spacing="2" HBox.hgrow="ALWAYS">
+                    <Label text="Check-ins Recientes" styleClass="section-title"/>
+                    <Label text="Últimos accesos registrados mediante sp_dashboard_checkins_recientes" styleClass="section-subtitle"/>
+                </VBox>
+                <Button text="Ver todos →" onAction="#handleVerTodosCheckins" styleClass="link-btn"/>
+            </HBox>
+
+            <TableView fx:id="tblCheckinsRecientes" prefHeight="240">
+                <columns>
+                    <TableColumn fx:id="colFechaHora" text="Fecha y Hora" prefWidth="175"/>
+                    <TableColumn fx:id="colMiembro" text="Miembro" prefWidth="240"/>
+                    <TableColumn fx:id="colStatus" text="Estado" prefWidth="130"/>
+                    <TableColumn fx:id="colMembresia" text="Membresía" prefWidth="200"/>
+                    <TableColumn fx:id="colMotivo" text="Motivo / Observación" prefWidth="230"/>
+                </columns>
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>
+                </columnResizePolicy>
+            </TableView>
+        </VBox>
+    </VBox>
+</ScrollPane>

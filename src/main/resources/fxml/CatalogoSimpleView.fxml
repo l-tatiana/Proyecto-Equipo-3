@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/25"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.infinitygym.controller.CatalogoSimpleController"
+      spacing="16">
+
+    <!-- Formulario Material Card -->
+    <VBox styleClass="surface-card" spacing="12">
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <Label fx:id="lblTituloForm" text="Gestión de Catálogo" styleClass="section-title" HBox.hgrow="ALWAYS"/>
+            <CheckBox fx:id="chkMostrarInactivos" text="Mostrar eliminados lógicamente" onAction="#cargarDatos"/>
+        </HBox>
+
+        <HBox spacing="12" alignment="BOTTOM_LEFT">
+            <VBox spacing="5" HBox.hgrow="ALWAYS">
+                <Label text="Descripción / Nombre" styleClass="field-label"/>
+                <TextField fx:id="txtDescripcion" promptText="Ingresa el valor del catálogo..."/>
+            </VBox>
+            <Button fx:id="btnGuardar" text="Guardar" onAction="#handleGuardar" styleClass="btn-primary"/>
+            <Button fx:id="btnLimpiar" text="Limpiar" onAction="#handleLimpiar" styleClass="btn-secondary"/>
+            <Button fx:id="btnEstado" text="Eliminar (Lógico)" onAction="#handleCambiarEstado" styleClass="btn-danger"/>
+        </HBox>
+    </VBox>
+
+    <!-- Tabla -->
+    <VBox styleClass="surface-card" spacing="10" VBox.vgrow="ALWAYS">
+        <TableView fx:id="tblCatalogo" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="colId" text="ID" prefWidth="90"/>
+                <TableColumn fx:id="colDescripcion" text="Descripción" prefWidth="420"/>
+                <TableColumn fx:id="colEstado" text="Estado" prefWidth="150"/>
+            </columns>
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>
+            </columnResizePolicy>
+        </TableView>
+    </VBox>
+</VBox>

@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+
+<StackPane fx:id="rootStack"
+           xmlns="http://javafx.com/javafx/25"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.infinitygym.controller.MainLayoutController"
+           styleClass="root">
+
+    <BorderPane>
+
+    <!-- ==================== PANEL IZQUIERDO FLOTANTE (LIQUID GLASS SIDEBAR) ==================== -->
+    <left>
+        <VBox prefWidth="252" minWidth="240" spacing="12" styleClass="sidebar">
+            <BorderPane.margin><Insets top="14" right="0" bottom="14" left="14"/></BorderPane.margin>
+            <!-- Marca Infinity Gym -->
+            <VBox alignment="CENTER" spacing="2">
+                <padding><Insets top="2" bottom="4"/></padding>
+                <StackPane fx:id="sidebarLogoPane" prefHeight="132" prefWidth="205"/>
+            </VBox>
+
+            <Separator opacity="0.22"/>
+
+            <!-- Menú scrolleable con iconos y categoría colapsable de Catálogos -->
+            <ScrollPane fx:id="scrollSidebar" fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+                        styleClass="sidebar-scroll" VBox.vgrow="ALWAYS">
+                <VBox spacing="6">
+                    <padding><Insets top="4" bottom="8"/></padding>
+
+                    <HBox fx:id="navDashboard" styleClass="nav-item" onMouseClicked="#irDashboard">
+                        <StackPane fx:id="icoDashboard" prefWidth="22" prefHeight="22"/>
+                        <Label text="Panel Principal" styleClass="nav-label"/>
+                    </HBox>
+
+                    <HBox fx:id="navMiembros" styleClass="nav-item" onMouseClicked="#irMiembros">
+                        <StackPane fx:id="icoMiembros" prefWidth="22" prefHeight="22"/>
+                        <Label text="Miembros" styleClass="nav-label"/>
+                    </HBox>
+
+                    <HBox fx:id="navMembresias" styleClass="nav-item" onMouseClicked="#irMembresias">
+                        <StackPane fx:id="icoMembresias" prefWidth="22" prefHeight="22"/>
+                        <Label text="Membresías" styleClass="nav-label"/>
+                    </HBox>
+
+                    <HBox fx:id="navAcceso" styleClass="nav-item" onMouseClicked="#irAcceso">
+                        <StackPane fx:id="icoAcceso" prefWidth="22" prefHeight="22"/>
+                        <Label text="Control de Acceso" styleClass="nav-label"/>
+                    </HBox>
+
+                    <HBox fx:id="navPagos" styleClass="nav-item" onMouseClicked="#irPagosCaja">
+                        <StackPane fx:id="icoPagos" prefWidth="22" prefHeight="22"/>
+                        <Label text="Pagos y Caja" styleClass="nav-label"/>
+                    </HBox>
+
+                    <HBox fx:id="navClases" styleClass="nav-item" onMouseClicked="#irClasesHorarios">
+                        <StackPane fx:id="icoClases" prefWidth="22" prefHeight="22"/>
+                        <Label text="Clases y Horarios" styleClass="nav-label"/>
+                    </HBox>
+
+                    <HBox fx:id="navPersonal" styleClass="nav-item" onMouseClicked="#irPersonal">
+                        <StackPane fx:id="icoPersonal" prefWidth="22" prefHeight="22"/>
+                        <Label text="Personal y Usuarios" styleClass="nav-label"/>
+                    </HBox>
+
+                    <!-- CATEGORÍA COLAPSABLE DE CATÁLOGOS (BURBUJA EXPANSIBLE LIQUID GLASS) -->
+                    <VBox fx:id="boxSeccionCatalogos" spacing="0" styleClass="catalog-liquid-bubble">
+                        <VBox.margin><Insets top="2" bottom="2"/></VBox.margin>
+                        <HBox fx:id="navCatalogosToggle" styleClass="catalog-bubble-header"
+                              spacing="10" onMouseClicked="#toggleCatalogos">
+                            <StackPane fx:id="icoCatalogos" prefWidth="20" prefHeight="20"/>
+                            <Label text="Catálogos" styleClass="nav-label"
+                                   style="-fx-text-fill: #FDE047;" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                            <StackPane fx:id="icoCatalogosChevron" prefWidth="18" prefHeight="18"/>
+                        </HBox>
+
+                        <VBox fx:id="boxCatalogosSubmenu" styleClass="nav-sub-container"
+                              visible="false" managed="false" minHeight="0" prefHeight="0" maxHeight="0">
+                            <HBox fx:id="navCatSexo" styleClass="nav-sub-item" onMouseClicked="#irCatSexo">
+                                <StackPane fx:id="icoCatSexo" prefWidth="18" prefHeight="18"/>
+                                <Label text="Sexos" styleClass="nav-label"/>
+                            </HBox>
+                            <HBox fx:id="navCatRol" styleClass="nav-sub-item" onMouseClicked="#irCatRol">
+                                <StackPane fx:id="icoCatRol" prefWidth="18" prefHeight="18"/>
+                                <Label text="Roles" styleClass="nav-label"/>
+                            </HBox>
+                            <HBox fx:id="navCatTipoMembresia" styleClass="nav-sub-item" onMouseClicked="#irCatTipoMembresia">
+                                <StackPane fx:id="icoCatTipoMembresia" prefWidth="18" prefHeight="18"/>
+                                <Label text="Tipos de Membresía" styleClass="nav-label"/>
+                            </HBox>
+                            <HBox fx:id="navCatMetodoPago" styleClass="nav-sub-item" onMouseClicked="#irCatMetodoPago">
+                                <StackPane fx:id="icoCatMetodoPago" prefWidth="18" prefHeight="18"/>
+                                <Label text="Métodos de Pago" styleClass="nav-label"/>
+                            </HBox>
+                            <HBox fx:id="navCatCategoriaProd" styleClass="nav-sub-item" onMouseClicked="#irCatCategoriaProd">
+                                <StackPane fx:id="icoCatCategoriaProd" prefWidth="18" prefHeight="18"/>
+                                <Label text="Categorías Producto" styleClass="nav-label"/>
+                            </HBox>
+                            <HBox fx:id="navCatClases" styleClass="nav-sub-item" onMouseClicked="#irCatClases">
+                                <StackPane fx:id="icoCatClases" prefWidth="18" prefHeight="18"/>
+                                <Label text="Catálogo de Clases" styleClass="nav-label"/>
+                            </HBox>
+                            <HBox fx:id="navCatProductos" styleClass="nav-sub-item" onMouseClicked="#irCatProductos">
+                                <StackPane fx:id="icoCatProductos" prefWidth="18" prefHeight="18"/>
+                                <Label text="Productos e Inventario" styleClass="nav-label"/>
+                            </HBox>
+                        </VBox>
+                    </VBox>
+
+                    <HBox fx:id="navReportes" styleClass="nav-item" onMouseClicked="#irReportes">
+                        <StackPane fx:id="icoReportes" prefWidth="22" prefHeight="22"/>
+                        <Label text="Reportes PDF" styleClass="nav-label"/>
+                    </HBox>
+
+                    <HBox fx:id="navBitacora" styleClass="nav-item" onMouseClicked="#irBitacora">
+                        <StackPane fx:id="icoBitacora" prefWidth="22" prefHeight="22"/>
+                        <Label text="Bitácora de Auditoría" styleClass="nav-label"/>
+                    </HBox>
+                </VBox>
+            </ScrollPane>
+
+            <Separator opacity="0.20"/>
+
+            <!-- Cerrar sesión anclado abajo -->
+            <HBox styleClass="nav-logout" spacing="12" alignment="CENTER_LEFT" onMouseClicked="#handleCerrarSesion">
+                <StackPane fx:id="icoLogout" prefWidth="20" prefHeight="20"/>
+                <Label text="Cerrar Sesión" style="-fx-text-fill: #FCA5A5; -fx-font-weight: 700;"/>
+            </HBox>
+        </VBox>
+    </left>
+
+    <!-- ==================== ÁREA PRINCIPAL ==================== -->
+    <center>
+        <BorderPane>
+            <!-- Top Bar minimalista sin línea divisoria -->
+            <top>
+                <HBox alignment="CENTER_LEFT" spacing="16" styleClass="top-bar">
+                    <VBox spacing="2" HBox.hgrow="ALWAYS">
+                        <Label fx:id="lblTituloPagina" text="Dashboard de Gimnasio" styleClass="page-title"/>
+                        <Label fx:id="lblSubtituloPagina" text="Resumen ejecutivo en tiempo real · proyecto_gimnasio_bd" styleClass="page-subtitle"/>
+                    </VBox>
+
+                    <!-- Buscador rápido -->
+                    <HBox fx:id="boxBusquedaGlobal" alignment="CENTER_LEFT" spacing="8" styleClass="search-box" prefWidth="240">
+                        <StackPane fx:id="icoSearchTop" prefWidth="18" prefHeight="18"/>
+                        <TextField fx:id="txtBusquedaGlobal" promptText="Buscar miembro..."
+                                   onAction="#handleBusquedaGlobal" HBox.hgrow="ALWAYS"/>
+                    </HBox>
+
+                    <!-- Campana de alertas -->
+                    <Button fx:id="btnAlertas" styleClass="icon-pill-btn" onAction="#handleVerAlertas">
+                        <tooltip><Tooltip text="Ver alertas de membresías y stock"/></tooltip>
+                    </Button>
+
+                    <!-- Perfil de usuario (clic en avatar para cambiar foto propia) -->
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <StackPane fx:id="boxAvatarUsuario" styleClass="avatar-clickable"
+                                   prefWidth="40" prefHeight="40" maxWidth="40" maxHeight="40"
+                                   onMouseClicked="#handleCambiarFotoPropia">
+                            <Label fx:id="lblAvatar" text="AD" styleClass="user-avatar"/>
+                            <ImageView fx:id="imgAvatarUsuario" fitWidth="34" fitHeight="34"
+                                       preserveRatio="false" smooth="true" visible="false" managed="false"/>
+                        </StackPane>
+                        <VBox spacing="1">
+                            <Label fx:id="lblUsuarioNombre" text="Administrador"
+                                   style="-fx-text-fill: #FFFFFF; -fx-font-weight: 700; -fx-font-size: 12.5px;"/>
+                            <Label fx:id="lblUsuarioRol" text="Admin" styleClass="role-chip"/>
+                        </VBox>
+                    </HBox>
+                </HBox>
+            </top>
+
+            <!-- Contenido dinámico de cada módulo -->
+            <center>
+                <StackPane fx:id="contentArea">
+                    <padding><Insets top="6" right="24" bottom="18" left="20"/></padding>
+                </StackPane>
+            </center>
+        </BorderPane>
+    </center>
+    </BorderPane>
+</StackPane>

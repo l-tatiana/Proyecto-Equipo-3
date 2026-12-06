@@ -1,0 +1,10 @@
+# Configuración de conexión a MySQL - Infinity Gym
+# Copia este archivo como db.properties en esta misma carpeta y coloca tu usuario y contraseña de MySQL
+db.host=localhost
+db.port=3306
+db.name=proyecto_gimnasio_bd
+db.user=root
+db.password=TU_CONTRASENA_MYSQL
+db.params=useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Tegucigalpa&characterEncoding=UTF-8
+# Carpeta externa opcional para fotos de perfil (por defecto: <user.home>/.infinitygym/fotos)
+# app.fotos.dir=./data/fotos
