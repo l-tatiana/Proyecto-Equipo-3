@@ -33,7 +33,7 @@ public class MembresiasController implements Refrescable {
     @FXML private ComboBox<Socio> cmbSocio;
     @FXML private ComboBox<TipoMembresia> cmbTipoMembresia;
     @FXML private DatePicker dpFechaInicio, dpFechaFin;
-    @FXML private Button btnGuardar, btnEstado;
+    @FXML private Button btnGuardar, btnRenovar, btnEstado;
 
     @FXML private TableView<PlanMembresia> tblMembresias;
     @FXML private TableColumn<PlanMembresia, Number> colId;
@@ -48,6 +48,8 @@ public class MembresiasController implements Refrescable {
     public void initialize() {
         dpFechaInicio.setValue(LocalDate.now());
         MaterialIcons.aplicarIconoBoton(btnGuardar, MaterialIcons.SAVE, 15, "#FFFFFF");
+        MaterialIcons.aplicarIconoBoton(btnRenovar, MaterialIcons.REFRESH, 15, "#5EEAD4");
+        btnRenovar.setDisable(true);
         actualizarBtnEstado(true);
 
         colId.setCellValueFactory(c -> new SimpleIntegerProperty(c.getValue().getIdMembresia()));
@@ -102,6 +104,7 @@ public class MembresiasController implements Refrescable {
                 dpFechaInicio.setValue(n.getFechaInicio());
                 dpFechaFin.setValue(n.getFechaFin());
                 btnGuardar.setText("Actualizar Membresía");
+                btnRenovar.setDisable(false);
                 actualizarBtnEstado(n.isActivo());
             } else {
                 handleLimpiar();
@@ -159,12 +162,90 @@ public class MembresiasController implements Refrescable {
                     : inicio.plusDays(cmbTipoMembresia.getValue().getDuracionDias());
 
             if (seleccionada == null) {
-                membresiaDAO.insertarPlan(cmbTipoMembresia.getValue().getIdTipoMembresia(), inicio, fin, cmbSocio.getValue().getIdSocio());
+                int idSocio = cmbSocio.getValue().getIdSocio();
+                TipoMembresia tipo = cmbTipoMembresia.getValue();
+                PlanMembresia activaExistente = membresiaDAO.listarPlanes("", false).stream()
+                        .filter(pm -> pm.getIdSocio() == idSocio && pm.isActivo() && pm.getDiasRestantes() >= 0)
+                        .findFirst()
+                        .orElse(null);
+
+                if (activaExistente != null) {
+                    if (activaExistente.getDiasRestantes() <= 7) {
+                        boolean renovar = AlertUtil.confirmar("Membresía por vencer",
+                                "El socio " + cmbSocio.getValue().getNombreCompleto()
+                                        + " ya tiene la membresía \"" + activaExistente.getTipoMembresiaDesc()
+                                        + "\" por vencer el " + activaExistente.getFechaFin()
+                                        + " (" + activaExistente.getDiasRestantes() + " días).\n\n"
+                                        + "¿Deseas renovarla con el plan \"" + tipo.getDescripcion()
+                                        + "\" en lugar de asignar otra?");
+                        if (renovar) {
+                            membresiaDAO.renovarPlan(activaExistente.getIdMembresia(), tipo.getIdTipoMembresia());
+                            AlertUtil.mostrarExito("Renovada", "La membresía fue renovada correctamente.");
+                            handleLimpiar();
+                            cargarDatos();
+                        }
+                    } else {
+                        AlertUtil.mostrarAdvertencia("Membresía activa existente",
+                                "El socio " + cmbSocio.getValue().getNombreCompleto()
+                                        + " ya tiene una membresía activa (\"" + activaExistente.getTipoMembresiaDesc()
+                                        + "\", vence el " + activaExistente.getFechaFin() + ").\n\n"
+                                        + "No se pueden asignar dos membresías activas a la misma persona.");
+                    }
+                    return;
+                }
+
+                membresiaDAO.insertarPlan(tipo.getIdTipoMembresia(), inicio, fin, idSocio);
                 AlertUtil.mostrarExito("Registrada", "Plan de membresía asignado correctamente.");
             } else {
                 membresiaDAO.actualizarPlan(seleccionada.getIdMembresia(), cmbTipoMembresia.getValue().getIdTipoMembresia(), inicio, fin, cmbSocio.getValue().getIdSocio());
                 AlertUtil.mostrarExito("Actualizada", "Plan de membresía actualizado.");
             }
+            handleLimpiar();
+            cargarDatos();
+        } catch (SQLException e) {
+            AlertUtil.mostrarError("Error de BD", e.getMessage());
+        }
+    }
+
+    @FXML
+    private void handleRenovar() {
+        if (seleccionada == null) {
+            AlertUtil.mostrarAdvertencia("Selección requerida", "Selecciona en la tabla la membresía que deseas renovar.");
+            return;
+        }
+        TipoMembresia tipo = cmbTipoMembresia.getValue() != null
+                ? cmbTipoMembresia.getValue()
+                : cmbTipoMembresia.getItems().stream()
+                        .filter(t -> t.getIdTipoMembresia() == seleccionada.getIdTipoMembresia())
+                        .findFirst()
+                        .orElse(null);
+        if (tipo == null) {
+            AlertUtil.mostrarAdvertencia("Validación", "Selecciona el tipo de membresía para renovar.");
+            return;
+        }
+
+        String detalle;
+        if (seleccionada.isActivo() && seleccionada.getDiasRestantes() > 7) {
+            detalle = "La membresía de " + seleccionada.getNombreSocio() + " aún tiene "
+                    + seleccionada.getDiasRestantes() + " días vigentes (vence el " + seleccionada.getFechaFin() + ").\n"
+                    + "¿Deseas renovarla de todos modos sumando " + tipo.getDuracionDias()
+                    + " días con el plan \"" + tipo.getDescripcion() + "\"?";
+        } else if (seleccionada.isActivo() && seleccionada.getDiasRestantes() >= 0) {
+            detalle = "¿Renovar la membresía de " + seleccionada.getNombreSocio()
+                    + " (por vencer el " + seleccionada.getFechaFin() + ") sumando "
+                    + tipo.getDuracionDias() + " días con el plan \"" + tipo.getDescripcion() + "\"?";
+        } else {
+            detalle = "¿Renovar la membresía de " + seleccionada.getNombreSocio()
+                    + " a partir de hoy por " + tipo.getDuracionDias()
+                    + " días con el plan \"" + tipo.getDescripcion() + "\"?";
+        }
+
+        if (!AlertUtil.confirmar("Renovar Membresía", detalle)) {
+            return;
+        }
+        try {
+            membresiaDAO.renovarPlan(seleccionada.getIdMembresia(), tipo.getIdTipoMembresia());
+            AlertUtil.mostrarExito("Renovada", "Membresía #" + seleccionada.getIdMembresia() + " renovada correctamente.");
             handleLimpiar();
             cargarDatos();
         } catch (SQLException e) {
@@ -200,6 +281,7 @@ public class MembresiasController implements Refrescable {
         dpFechaFin.setValue(null);
         tblMembresias.getSelectionModel().clearSelection();
         btnGuardar.setText("Asignar Membresía");
+        btnRenovar.setDisable(true);
         actualizarBtnEstado(true);
     }
 

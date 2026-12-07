@@ -85,6 +85,18 @@ public class MembresiaDAO {
         }
     }
 
+    public void renovarPlan(int idMembresia, int idTipoMembresia) throws SQLException {
+        String sql = "{CALL sp_plan_membresia_renovar(?, ?)}";
+        try (Connection conn = ConexionBD.getInstancia().getConexion();
+             CallableStatement cs = conn.prepareCall(sql)) {
+            cs.setInt(1, idMembresia);
+            cs.setInt(2, idTipoMembresia);
+            cs.execute();
+            bitacoraDAO.registrar("plan_membresia", "RENOVAR",
+                    "Renovado plan membresía #" + idMembresia + " con tipo #" + idTipoMembresia);
+        }
+    }
+
     public void cambiarEstadoPlan(int idMembresia, boolean activar) throws SQLException {
         String sql = "{CALL sp_plan_membresia_cambiar_estado(?, ?)}";
         try (Connection conn = ConexionBD.getInstancia().getConexion();

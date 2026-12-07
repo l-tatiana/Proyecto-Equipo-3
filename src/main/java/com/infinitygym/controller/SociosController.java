@@ -9,6 +9,7 @@ import com.infinitygym.util.FotoPerfilService;
 import com.infinitygym.util.MaterialIcons;
 import com.infinitygym.util.PermisosRol;
 import com.infinitygym.util.ReportePDFService;
+import com.infinitygym.util.ValidacionUtil;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -29,6 +30,8 @@ import javafx.scene.layout.HBox;
 import java.io.File;
 import java.io.IOException;
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.Period;
 
 public class SociosController implements Refrescable {
 
@@ -245,9 +248,43 @@ public class SociosController implements Refrescable {
             AlertUtil.mostrarAdvertencia("Campos requeridos", "Completa identidad, nombres, apellidos, teléfono, correo y sexo.");
             return;
         }
+        String identidadNormalizada = ValidacionUtil.normalizarIdentidad(txtIdentidad.getText());
+        if (identidadNormalizada == null) {
+            AlertUtil.mostrarAdvertencia("Identidad inválida",
+                    "El número de identidad debe tener exactamente 13 dígitos (formato 0000-0000-00000).");
+            return;
+        }
+        txtIdentidad.setText(identidadNormalizada);
+        LocalDate fechaNac = dpFechaNac.getValue();
+        if (fechaNac != null) {
+            LocalDate hoy = LocalDate.now();
+            if (fechaNac.isAfter(hoy)) {
+                AlertUtil.mostrarAdvertencia("Fecha inválida", "La fecha de nacimiento no puede ser futura.");
+                return;
+            }
+            int edad = Period.between(fechaNac, hoy).getYears();
+            if (edad < 10) {
+                AlertUtil.mostrarAdvertencia("Edad no permitida",
+                        "No se pueden registrar personas menores de 10 años (edad calculada: " + edad + " años).");
+                return;
+            }
+            if (edad > 90) {
+                AlertUtil.mostrarAdvertencia("Edad no permitida",
+                        "No se pueden registrar personas mayores de 90 años (edad calculada: " + edad + " años).");
+                return;
+            }
+            if (edad <= 18) {
+                boolean autorizado = AlertUtil.confirmar("Autorización de adulto requerida",
+                        "La persona tiene " + edad + " años (rango 10-18 años) y requiere la autorización de un adulto responsable.\n\n"
+                                + "¿Confirmas que cuenta con la autorización de su padre, madre o tutor?");
+                if (!autorizado) {
+                    return;
+                }
+            }
+        }
         try {
             Socio s = seleccionado != null ? seleccionado : new Socio();
-            s.setNumIdentidad(txtIdentidad.getText().trim());
+            s.setNumIdentidad(identidadNormalizada);
             s.setNombres(txtNombres.getText().trim());
             s.setApellidos(txtApellidos.getText().trim());
             s.setFechaNacimiento(dpFechaNac.getValue());

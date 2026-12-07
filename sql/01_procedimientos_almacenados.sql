@@ -719,6 +719,21 @@ BEGIN
 
     START TRANSACTION;
 
+    IF p_fecha_nacimiento IS NOT NULL THEN
+        IF p_fecha_nacimiento > CURDATE() THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'La fecha de nacimiento no puede ser futura.';
+        END IF;
+        IF TIMESTAMPDIFF(YEAR, p_fecha_nacimiento, CURDATE()) < 10 THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'No se pueden registrar personas menores de 10 años.';
+        END IF;
+        IF TIMESTAMPDIFF(YEAR, p_fecha_nacimiento, CURDATE()) > 90 THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'No se pueden registrar personas mayores de 90 años.';
+        END IF;
+    END IF;
+
     SELECT COUNT(*) INTO v_persona_existe FROM persona WHERE num_identidad = TRIM(p_num_identidad);
     IF v_persona_existe = 0 THEN
         INSERT INTO persona (
@@ -781,6 +796,21 @@ BEGIN
     END;
 
     START TRANSACTION;
+
+    IF p_fecha_nacimiento IS NOT NULL THEN
+        IF p_fecha_nacimiento > CURDATE() THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'La fecha de nacimiento no puede ser futura.';
+        END IF;
+        IF TIMESTAMPDIFF(YEAR, p_fecha_nacimiento, CURDATE()) < 10 THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'No se pueden registrar personas menores de 10 años.';
+        END IF;
+        IF TIMESTAMPDIFF(YEAR, p_fecha_nacimiento, CURDATE()) > 90 THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'No se pueden registrar personas mayores de 90 años.';
+        END IF;
+    END IF;
 
     UPDATE persona
     SET persona_nombres = TRIM(p_nombres),
@@ -874,6 +904,18 @@ CREATE PROCEDURE `sp_plan_membresia_insertar`(
 BEGIN
     DECLARE v_dias INT DEFAULT 30;
     DECLARE v_fin DATE;
+    DECLARE v_activas INT DEFAULT 0;
+
+    SELECT COUNT(*) INTO v_activas
+    FROM plan_membresia
+    WHERE id_socio = p_id_socio
+      AND estado = 1
+      AND membresia_fecha_fin >= CURDATE();
+
+    IF v_activas > 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'El socio ya tiene una membresía activa vigente. Renuévala en lugar de asignar otra.';
+    END IF;
 
     IF p_fecha_fin IS NULL THEN
         SELECT tipo_membresia_duracion_dias INTO v_dias
@@ -902,12 +944,63 @@ CREATE PROCEDURE `sp_plan_membresia_actualizar`(
     IN p_id_socio INT
 )
 BEGIN
+    DECLARE v_activas INT DEFAULT 0;
+
+    SELECT COUNT(*) INTO v_activas
+    FROM plan_membresia
+    WHERE id_socio = p_id_socio
+      AND id_membresia <> p_id_membresia
+      AND estado = 1
+      AND membresia_fecha_fin >= CURDATE();
+
+    IF v_activas > 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'El socio ya tiene otra membresía activa vigente.';
+    END IF;
+
     UPDATE plan_membresia
     SET id_tipo_membresia = p_id_tipo_membresia,
         membresia_fecha_inicio = p_fecha_inicio,
         membresia_fecha_fin = p_fecha_fin,
         id_socio = p_id_socio
     WHERE id_membresia = p_id_membresia;
+END$$
+DELIMITER ;
+
+DROP PROCEDURE IF EXISTS `sp_plan_membresia_renovar`;
+DELIMITER $$
+CREATE PROCEDURE `sp_plan_membresia_renovar`(
+    IN p_id_membresia INT,
+    IN p_id_tipo_membresia INT
+)
+BEGIN
+    DECLARE v_dias INT DEFAULT 30;
+    DECLARE v_fin_actual DATE;
+
+    SELECT tipo_membresia_duracion_dias INTO v_dias
+    FROM tipo_membresia
+    WHERE id_tipo_membresia = p_id_tipo_membresia
+    LIMIT 1;
+
+    SELECT membresia_fecha_fin INTO v_fin_actual
+    FROM plan_membresia
+    WHERE id_membresia = p_id_membresia
+    LIMIT 1;
+
+    IF v_fin_actual IS NOT NULL AND v_fin_actual >= CURDATE() THEN
+        UPDATE plan_membresia
+        SET id_tipo_membresia = p_id_tipo_membresia,
+            membresia_fecha_fin = DATE_ADD(v_fin_actual, INTERVAL v_dias DAY),
+            estado = 1
+        WHERE id_membresia = p_id_membresia;
+    ELSE
+        UPDATE plan_membresia
+        SET id_tipo_membresia = p_id_tipo_membresia,
+            membresia_fecha_inicio = CURDATE(),
+            membresia_fecha_fin = DATE_ADD(CURDATE(), INTERVAL v_dias DAY),
+            estado = 1
+        WHERE id_membresia = p_id_membresia;
+    END IF;
 END$$
 DELIMITER ;
 
@@ -918,6 +1011,28 @@ CREATE PROCEDURE `sp_plan_membresia_cambiar_estado`(
     IN p_estado TINYINT
 )
 BEGIN
+    DECLARE v_id_socio INT;
+    DECLARE v_activas INT DEFAULT 0;
+
+    IF p_estado = 1 THEN
+        SELECT id_socio INTO v_id_socio
+        FROM plan_membresia
+        WHERE id_membresia = p_id_membresia
+        LIMIT 1;
+
+        SELECT COUNT(*) INTO v_activas
+        FROM plan_membresia
+        WHERE id_socio = v_id_socio
+          AND id_membresia <> p_id_membresia
+          AND estado = 1
+          AND membresia_fecha_fin >= CURDATE();
+
+        IF v_activas > 0 THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'No se puede reactivar: el socio ya tiene otra membresía activa vigente.';
+        END IF;
+    END IF;
+
     UPDATE plan_membresia SET estado = p_estado WHERE id_membresia = p_id_membresia;
 END$$
 DELIMITER ;
@@ -1382,6 +1497,21 @@ BEGIN
 
     START TRANSACTION;
 
+    IF p_fecha_nacimiento IS NOT NULL THEN
+        IF p_fecha_nacimiento > CURDATE() THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'La fecha de nacimiento no puede ser futura.';
+        END IF;
+        IF TIMESTAMPDIFF(YEAR, p_fecha_nacimiento, CURDATE()) < 10 THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'No se pueden registrar personas menores de 10 años.';
+        END IF;
+        IF TIMESTAMPDIFF(YEAR, p_fecha_nacimiento, CURDATE()) > 90 THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'No se pueden registrar personas mayores de 90 años.';
+        END IF;
+    END IF;
+
     SELECT COUNT(*) INTO v_persona_existe FROM persona WHERE num_identidad = TRIM(p_num_identidad);
     IF v_persona_existe = 0 THEN
         INSERT INTO persona (
@@ -1446,6 +1576,21 @@ BEGIN
     END;
 
     START TRANSACTION;
+
+    IF p_fecha_nacimiento IS NOT NULL THEN
+        IF p_fecha_nacimiento > CURDATE() THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'La fecha de nacimiento no puede ser futura.';
+        END IF;
+        IF TIMESTAMPDIFF(YEAR, p_fecha_nacimiento, CURDATE()) < 10 THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'No se pueden registrar personas menores de 10 años.';
+        END IF;
+        IF TIMESTAMPDIFF(YEAR, p_fecha_nacimiento, CURDATE()) > 90 THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'No se pueden registrar personas mayores de 90 años.';
+        END IF;
+    END IF;
 
     UPDATE persona
     SET persona_nombres = TRIM(p_nombres),
@@ -1620,8 +1765,30 @@ CREATE PROCEDURE `sp_inscripcion_clase_insertar`(
 BEGIN
     DECLARE v_cupo INT DEFAULT 0;
     DECLARE v_inscritos INT DEFAULT 0;
+    DECLARE v_dia VARCHAR(45);
+    DECLARE v_inicio TIME;
+    DECLARE v_fin TIME;
+    DECLARE v_conflicto INT DEFAULT 0;
 
-    SELECT horario_clase_cupo_maximo INTO v_cupo FROM horario_clase WHERE id_horario_clase = p_id_horario_clase;
+    SELECT horario_clase_cupo_maximo, horario_clase_dia_semana, horario_clase_hora_inicio, horario_clase_hora_fin
+    INTO v_cupo, v_dia, v_inicio, v_fin
+    FROM horario_clase
+    WHERE id_horario_clase = p_id_horario_clase;
+
+    SELECT COUNT(*) INTO v_conflicto
+    FROM inscripcion_clase ic
+    INNER JOIN horario_clase hc ON ic.id_horario_clase = hc.id_horario_clase
+    WHERE ic.id_socio = p_id_socio
+      AND ic.estado = 1
+      AND hc.estado = 1
+      AND ic.id_horario_clase <> p_id_horario_clase
+      AND hc.horario_clase_hora_inicio < v_fin
+      AND hc.horario_clase_hora_fin > v_inicio;
+
+    IF v_conflicto > 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El socio ya está inscrito en otra clase en el mismo horario.';
+    END IF;
+
     SELECT COUNT(*) INTO v_inscritos FROM inscripcion_clase WHERE id_horario_clase = p_id_horario_clase AND estado = 1;
 
     IF v_inscritos >= v_cupo THEN
@@ -1672,6 +1839,36 @@ CREATE PROCEDURE `sp_inscripcion_clase_cambiar_estado`(
     IN p_estado TINYINT
 )
 BEGIN
+    DECLARE v_id_socio INT;
+    DECLARE v_id_horario INT;
+    DECLARE v_dia VARCHAR(45);
+    DECLARE v_inicio TIME;
+    DECLARE v_fin TIME;
+    DECLARE v_conflicto INT DEFAULT 0;
+
+    IF p_estado = 1 THEN
+        SELECT ic.id_socio, ic.id_horario_clase, hc.horario_clase_dia_semana, hc.horario_clase_hora_inicio, hc.horario_clase_hora_fin
+        INTO v_id_socio, v_id_horario, v_dia, v_inicio, v_fin
+        FROM inscripcion_clase ic
+        INNER JOIN horario_clase hc ON ic.id_horario_clase = hc.id_horario_clase
+        WHERE ic.id_inscripcion_clase = p_id_inscripcion
+        LIMIT 1;
+
+        SELECT COUNT(*) INTO v_conflicto
+        FROM inscripcion_clase ic
+        INNER JOIN horario_clase hc ON ic.id_horario_clase = hc.id_horario_clase
+        WHERE ic.id_socio = v_id_socio
+          AND ic.estado = 1
+          AND hc.estado = 1
+          AND ic.id_horario_clase <> v_id_horario
+          AND hc.horario_clase_hora_inicio < v_fin
+          AND hc.horario_clase_hora_fin > v_inicio;
+
+        IF v_conflicto > 0 THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'No se puede reactivar: el socio ya está inscrito en otra clase en el mismo horario.';
+        END IF;
+    END IF;
+
     UPDATE inscripcion_clase SET estado = p_estado WHERE id_inscripcion_clase = p_id_inscripcion;
 END$$
 DELIMITER ;

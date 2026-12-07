@@ -10,6 +10,7 @@ import com.infinitygym.util.FotoPerfilService;
 import com.infinitygym.util.MaterialIcons;
 import com.infinitygym.util.PasswordUtil;
 import com.infinitygym.util.SessionManager;
+import com.infinitygym.util.ValidacionUtil;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -214,9 +215,16 @@ public class PersonalController implements Refrescable {
             AlertUtil.mostrarAdvertencia("Validación", "Completa identidad, nombres, apellidos, teléfono, correo, sexo y rol.");
             return;
         }
+        String identidadNormalizada = ValidacionUtil.normalizarIdentidad(txtIdentidad.getText());
+        if (identidadNormalizada == null) {
+            AlertUtil.mostrarAdvertencia("Identidad inválida",
+                    "El número de identidad debe tener exactamente 13 dígitos (formato 0000-0000-00000).");
+            return;
+        }
+        txtIdentidad.setText(identidadNormalizada);
         try {
             Empleado e = seleccionado != null ? seleccionado : new Empleado();
-            e.setNumIdentidad(txtIdentidad.getText().trim());
+            e.setNumIdentidad(identidadNormalizada);
             e.setNombres(txtNombres.getText().trim());
             e.setApellidos(txtApellidos.getText().trim());
             e.setTelefono(txtTelefono.getText().trim());

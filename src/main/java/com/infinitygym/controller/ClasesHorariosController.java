@@ -222,9 +222,37 @@ public class ClasesHorariosController implements Refrescable {
             return;
         }
         try {
-            claseHorarioDAO.insertarInscripcion(
-                    cmbHorarioInscripcion.getValue().getIdHorarioClase(),
-                    cmbSocioInscripcion.getValue().getIdSocio());
+            HorarioClase nuevo = cmbHorarioInscripcion.getValue();
+            int idSocio = cmbSocioInscripcion.getValue().getIdSocio();
+            var horariosActivos = claseHorarioDAO.listarHorarios(false);
+
+            for (InscripcionClase ic : claseHorarioDAO.listarInscripciones(false)) {
+                if (ic.getIdSocio() != idSocio) {
+                    continue;
+                }
+                if (ic.getIdHorarioClase() == nuevo.getIdHorarioClase()) {
+                    AlertUtil.mostrarAdvertencia("Inscripción duplicada",
+                            "El socio " + cmbSocioInscripcion.getValue().getNombreCompleto()
+                                    + " ya está inscrito en este horario de clase.");
+                    return;
+                }
+                HorarioClase existente = horariosActivos.stream()
+                        .filter(h -> h.getIdHorarioClase() == ic.getIdHorarioClase())
+                        .findFirst()
+                        .orElse(null);
+                if (existente != null
+                        && existente.getHoraInicio().isBefore(nuevo.getHoraFin())
+                        && existente.getHoraFin().isAfter(nuevo.getHoraInicio())) {
+                    AlertUtil.mostrarAdvertencia("Conflicto de horario",
+                            "El socio " + cmbSocioInscripcion.getValue().getNombreCompleto()
+                                    + " ya está inscrito en \"" + existente.getClaseNombre() + "\" ("
+                                    + existente.getDiaSemana() + " " + existente.getHoraInicio() + " - " + existente.getHoraFin()
+                                    + ").\n\nNo puede estar inscrito en dos clases en el mismo horario.");
+                    return;
+                }
+            }
+
+            claseHorarioDAO.insertarInscripcion(nuevo.getIdHorarioClase(), idSocio);
             AlertUtil.mostrarExito("Inscrito", "Socio inscrito correctamente en la clase.");
             cargarHorarios();
             cargarInscripciones();

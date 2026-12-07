@@ -43,6 +43,7 @@
 
         <HBox spacing="10">
             <Button fx:id="btnGuardar" text="Asignar Membresía" onAction="#handleGuardar" styleClass="btn-primary"/>
+            <Button fx:id="btnRenovar" text="Renovar" onAction="#handleRenovar" styleClass="btn-success"/>
             <Button text="Limpiar" onAction="#handleLimpiar" styleClass="btn-secondary"/>
             <Button fx:id="btnEstado" text="Eliminar (Lógico)" onAction="#handleCambiarEstado" styleClass="btn-danger"/>
             <Region HBox.hgrow="ALWAYS"/>

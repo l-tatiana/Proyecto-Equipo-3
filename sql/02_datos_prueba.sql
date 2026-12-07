@@ -18,7 +18,7 @@ INSERT IGNORE INTO rol (rol_desc, estado) VALUES
 ('Administrador', 1),
 ('Recepcionista', 1),
 ('Entrenador', 1),
-('VENDEDOR', 1);
+('Vendedor', 1);
 
 -- 3. Catálogo Método de Pago
 INSERT IGNORE INTO metodo_pago (metodo_pago_desc, estado) VALUES
