@@ -4,6 +4,7 @@ import com.infinitygym.dao.CatalogoDAO;
 import com.infinitygym.model.CatalogoItem;
 import com.infinitygym.util.AlertUtil;
 import com.infinitygym.util.MaterialIcons;
+import com.infinitygym.util.ValidacionUtil;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -129,8 +130,14 @@ public class CatalogoSimpleController implements Refrescable {
     @FXML
     private void handleGuardar() {
         String desc = txtDescripcion.getText() != null ? txtDescripcion.getText().trim() : "";
-        if (desc.isEmpty()) {
-            AlertUtil.mostrarAdvertencia("Validación", "Ingresa una descripción válida.");
+        if (desc.isEmpty() || !ValidacionUtil.contieneLetras(desc)) {
+            AlertUtil.mostrarAdvertencia("Validación", "Ingresa una descripción válida con letras.");
+            return;
+        }
+        int maxLen = obtenerLongitudMaxima(tipoActual);
+        if (ValidacionUtil.excedeLongitud(desc, maxLen)) {
+            AlertUtil.mostrarAdvertencia("Texto demasiado largo",
+                    "La descripción para este catálogo no puede superar " + maxLen + " caracteres.");
             return;
         }
         try {
@@ -176,6 +183,16 @@ public class CatalogoSimpleController implements Refrescable {
         btnGuardar.setText("Guardar");
         MaterialIcons.aplicarIconoBoton(btnGuardar, MaterialIcons.SAVE, 15, "#FFFFFF");
         actualizarBotonEstado(true);
+    }
+
+    private int obtenerLongitudMaxima(CatalogoDAO.TipoCatalogoSimple tipo) {
+        if (tipo == null) return 40;
+        return switch (tipo) {
+            case SEXO -> 9;
+            case METODO_PAGO -> 15;
+            case ROL -> 20;
+            case CATEGORIA_PRODUCTO -> 40;
+        };
     }
 
     private void actualizarBotonEstado(boolean esActivo) {

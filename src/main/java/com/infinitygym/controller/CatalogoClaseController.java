@@ -4,6 +4,7 @@ import com.infinitygym.dao.CatalogoDAO;
 import com.infinitygym.model.ClaseGimnasio;
 import com.infinitygym.util.AlertUtil;
 import com.infinitygym.util.MaterialIcons;
+import com.infinitygym.util.ValidacionUtil;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -82,9 +83,20 @@ public class CatalogoClaseController implements Refrescable {
                 AlertUtil.mostrarAdvertencia("Validación", "Nombre y descripción son obligatorios.");
                 return;
             }
+            if (!ValidacionUtil.contieneLetras(nombre) || ValidacionUtil.excedeLongitud(nombre, 50)) {
+                AlertUtil.mostrarAdvertencia("Nombre inválido",
+                        "El nombre de la clase debe contener letras y máximo 50 caracteres.");
+                return;
+            }
+            if (ValidacionUtil.excedeLongitud(desc, 200)) {
+                AlertUtil.mostrarAdvertencia("Descripción demasiado larga",
+                        "La descripción no puede superar 200 caracteres.");
+                return;
+            }
             int min = Integer.parseInt(txtDuracion.getText().trim());
-            if (min <= 0) {
-                AlertUtil.mostrarAdvertencia("Validación", "La duración debe ser mayor a 0 minutos.");
+            if (min <= 0 || min > 600) {
+                AlertUtil.mostrarAdvertencia("Duración inválida",
+                        "La duración debe estar entre 1 y 600 minutos.");
                 return;
             }
             if (seleccionada == null) {

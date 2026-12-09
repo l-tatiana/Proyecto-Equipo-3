@@ -59,9 +59,15 @@ public class SociosController implements Refrescable {
 
     @FXML
     public void initialize() {
+        ValidacionUtil.aplicarMascaraIdentidad(txtIdentidad);
+        ValidacionUtil.aplicarMascaraTelefono(txtTelefono);
         cmbTipoSangre.setItems(FXCollections.observableArrayList("O+", "O-", "A+", "A-", "B+", "B-", "AB+", "AB-"));
         MaterialIcons.configurarComboConIcono(cmbSexo, desc -> MaterialIcons.crearIconoSexo(desc, 16));
         MaterialIcons.aplicarIconoBoton(btnCambiarFoto, MaterialIcons.CAMERA, 14, "#E9D5FF");
+        if (btnQuitarFoto != null) {
+            btnQuitarFoto.setGraphic(MaterialIcons.crearIcono(MaterialIcons.DELETE, 15, "#FCA5A5"));
+            btnQuitarFoto.setContentDisplay(javafx.scene.control.ContentDisplay.GRAPHIC_ONLY);
+        }
         MaterialIcons.aplicarIconoBoton(btnGuardar, MaterialIcons.SAVE, 15, "#FFFFFF");
         actualizarBtnEstado(true);
 
@@ -248,13 +254,42 @@ public class SociosController implements Refrescable {
             AlertUtil.mostrarAdvertencia("Campos requeridos", "Completa identidad, nombres, apellidos, teléfono, correo y sexo.");
             return;
         }
-        String identidadNormalizada = ValidacionUtil.normalizarIdentidad(txtIdentidad.getText());
-        if (identidadNormalizada == null) {
-            AlertUtil.mostrarAdvertencia("Identidad inválida",
-                    "El número de identidad debe tener exactamente 13 dígitos (formato 0000-0000-00000).");
+        String identidadNormalizada;
+        if (seleccionado == null) {
+            identidadNormalizada = ValidacionUtil.normalizarIdentidad(txtIdentidad.getText());
+            if (identidadNormalizada == null) {
+                AlertUtil.mostrarAdvertencia("Identidad inválida",
+                        "El número de identidad debe tener exactamente 13 dígitos (formato 0000-0000-00000).");
+                return;
+            }
+            txtIdentidad.setText(identidadNormalizada);
+        } else {
+            identidadNormalizada = seleccionado.getNumIdentidad();
+        }
+        if (!ValidacionUtil.contieneLetras(txtNombres.getText()) || !ValidacionUtil.contieneLetras(txtApellidos.getText())) {
+            AlertUtil.mostrarAdvertencia("Nombre inválido", "Los nombres y apellidos deben contener letras válidas.");
             return;
         }
-        txtIdentidad.setText(identidadNormalizada);
+        if (ValidacionUtil.excedeLongitud(txtNombres.getText(), 45) || ValidacionUtil.excedeLongitud(txtApellidos.getText(), 45)) {
+            AlertUtil.mostrarAdvertencia("Texto demasiado largo", "Nombres y apellidos no pueden superar 45 caracteres.");
+            return;
+        }
+        String telefonoNormalizado = ValidacionUtil.normalizarTelefono(txtTelefono.getText());
+        if (telefonoNormalizado == null) {
+            AlertUtil.mostrarAdvertencia("Teléfono inválido",
+                    "El teléfono debe tener exactamente 8 dígitos (ejemplo: 9999-8888).");
+            return;
+        }
+        txtTelefono.setText(telefonoNormalizado);
+        if (!ValidacionUtil.esCorreoValido(txtCorreo.getText())) {
+            AlertUtil.mostrarAdvertencia("Correo inválido",
+                    "Ingresa un correo electrónico válido (ejemplo: usuario@dominio.com, máximo 100 caracteres).");
+            return;
+        }
+        if (ValidacionUtil.excedeLongitud(txtAlergias.getText(), 100) || ValidacionUtil.excedeLongitud(txtLesiones.getText(), 100)) {
+            AlertUtil.mostrarAdvertencia("Texto demasiado largo", "Alergias y lesiones no pueden superar 100 caracteres cada una.");
+            return;
+        }
         LocalDate fechaNac = dpFechaNac.getValue();
         if (fechaNac != null) {
             LocalDate hoy = LocalDate.now();
@@ -288,7 +323,7 @@ public class SociosController implements Refrescable {
             s.setNombres(txtNombres.getText().trim());
             s.setApellidos(txtApellidos.getText().trim());
             s.setFechaNacimiento(dpFechaNac.getValue());
-            s.setTelefono(txtTelefono.getText().trim());
+            s.setTelefono(telefonoNormalizado);
             s.setCorreo(txtCorreo.getText().trim());
             s.setIdSexo(cmbSexo.getValue().getId());
             s.setTipoSangre(cmbTipoSangre.getValue());

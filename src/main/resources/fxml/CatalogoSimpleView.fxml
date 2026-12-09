@@ -28,6 +28,7 @@
 
     <!-- Tabla -->
     <VBox styleClass="surface-card" spacing="10" VBox.vgrow="ALWAYS">
+        <Label text="Registros del Catálogo" styleClass="section-title"/>
         <TableView fx:id="tblCatalogo" VBox.vgrow="ALWAYS">
             <columns>
                 <TableColumn fx:id="colId" text="ID" prefWidth="90"/>

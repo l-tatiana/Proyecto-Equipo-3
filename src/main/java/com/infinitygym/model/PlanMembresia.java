@@ -16,6 +16,7 @@ public class PlanMembresia extends EntidadBase {
     private String numIdentidad;
     private String nombreSocio;
     private int diasRestantes;
+    private boolean pagada = true;
 
     public int getIdMembresia() { return idMembresia; }
     public void setIdMembresia(int idMembresia) { this.idMembresia = idMembresia; }
@@ -50,8 +51,12 @@ public class PlanMembresia extends EntidadBase {
     public int getDiasRestantes() { return diasRestantes; }
     public void setDiasRestantes(int diasRestantes) { this.diasRestantes = diasRestantes; }
 
+    public boolean isPagada() { return pagada; }
+    public void setPagada(boolean pagada) { this.pagada = pagada; }
+
     public String getVigenciaTexto() {
         if (!isActivo()) return "Inactiva";
+        if (!pagada) return "Pendiente de pago";
         if (diasRestantes < 0) return "Vencida";
         if (diasRestantes <= 7) return "Por vencer (" + diasRestantes + "d)";
         return "Vigente (" + diasRestantes + "d)";
@@ -59,6 +64,7 @@ public class PlanMembresia extends EntidadBase {
 
     @Override
     public String toString() {
-        return "#" + idMembresia + " - " + nombreSocio + " (" + tipoMembresiaDesc + ")";
+        String prefijo = (!pagada && isActivo()) ? "[PENDIENTE] " : "";
+        return prefijo + "#" + idMembresia + " - " + nombreSocio + " (" + tipoMembresiaDesc + ")";
     }
 }

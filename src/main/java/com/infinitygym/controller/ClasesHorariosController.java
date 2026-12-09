@@ -10,7 +10,9 @@ import com.infinitygym.model.HorarioClase;
 import com.infinitygym.model.InscripcionClase;
 import com.infinitygym.model.Socio;
 import com.infinitygym.util.AlertUtil;
+import com.infinitygym.util.BuscadorComboUtil;
 import com.infinitygym.util.MaterialIcons;
+import com.infinitygym.util.ValidacionUtil;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -18,6 +20,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -39,6 +42,8 @@ public class ClasesHorariosController implements Refrescable {
     @FXML private TableColumn<HorarioClase, String> colHorClase, colHorEntrenador, colHorDia, colHorHora, colHorCupo, colHorEstado;
 
     @FXML private ComboBox<HorarioClase> cmbHorarioInscripcion;
+    @FXML private TextField txtBuscarMiembro;
+    @FXML private Label lblCoincidenciasMiembro;
     @FXML private ComboBox<Socio> cmbSocioInscripcion;
     @FXML private TableView<InscripcionClase> tblInscripciones;
     @FXML private TableColumn<InscripcionClase, Number> colInsId;
@@ -48,10 +53,12 @@ public class ClasesHorariosController implements Refrescable {
     private final CatalogoDAO catalogoDAO = new CatalogoDAO();
     private final PersonalDAO personalDAO = new PersonalDAO();
     private final SocioDAO socioDAO = new SocioDAO();
+    private BuscadorComboUtil.BuscadorCombo<Socio> buscadorMiembros;
     private HorarioClase horarioSeleccionado;
 
     @FXML
     public void initialize() {
+        buscadorMiembros = BuscadorComboUtil.paraMiembros(txtBuscarMiembro, cmbSocioInscripcion, lblCoincidenciasMiembro);
         MaterialIcons.aplicarIconoBoton(btnGuardarHorario, MaterialIcons.SAVE, 15, "#FFFFFF");
         MaterialIcons.aplicarIconoBoton(btnEstadoHorario, MaterialIcons.DELETE, 15, "#FCA5A5");
         MaterialIcons.aplicarIconoBoton(btnEstadoInscripcion, MaterialIcons.DELETE, 15, "#FCA5A5");
@@ -122,7 +129,7 @@ public class ClasesHorariosController implements Refrescable {
         try {
             cmbClase.setItems(FXCollections.observableArrayList(catalogoDAO.listarClases(false)));
             cmbEntrenador.setItems(FXCollections.observableArrayList(personalDAO.listarEntrenadoresActivos()));
-            cmbSocioInscripcion.setItems(FXCollections.observableArrayList(socioDAO.listar("", false)));
+            buscadorMiembros.actualizarDatos(socioDAO.listar("", false));
         } catch (SQLException e) {
             AlertUtil.mostrarError("Error", "No se pudieron cargar listas: " + e.getMessage());
         }
@@ -142,18 +149,38 @@ public class ClasesHorariosController implements Refrescable {
 
     @FXML
     private void handleGuardarHorario() {
-        if (cmbClase.getValue() == null || cmbEntrenador.getValue() == null || txtDia.getText().isBlank()) {
-            AlertUtil.mostrarAdvertencia("Validación", "Selecciona clase, entrenador y día.");
+        if (cmbClase.getValue() == null || cmbEntrenador.getValue() == null
+                || txtDia.getText().isBlank() || txtHoraInicio.getText().isBlank()
+                || txtHoraFin.getText().isBlank() || txtCupo.getText().isBlank()) {
+            AlertUtil.mostrarAdvertencia("Validación", "Selecciona clase, entrenador e ingresa día, horario y cupo.");
+            return;
+        }
+        String dia = txtDia.getText().trim();
+        if (!ValidacionUtil.contieneLetras(dia) || ValidacionUtil.excedeLongitud(dia, 45)) {
+            AlertUtil.mostrarAdvertencia("Día inválido",
+                    "Ingresa el nombre del día en texto (ejemplo: Lunes, Miércoles, Viernes; máximo 45 caracteres).");
             return;
         }
         try {
+            LocalTime horaInicio = LocalTime.parse(txtHoraInicio.getText().trim());
+            LocalTime horaFin = LocalTime.parse(txtHoraFin.getText().trim());
+            if (!horaFin.isAfter(horaInicio)) {
+                AlertUtil.mostrarAdvertencia("Horario inválido",
+                        "La hora de fin (" + horaFin + ") debe ser posterior a la hora de inicio (" + horaInicio + ").");
+                return;
+            }
+            int cupo = Integer.parseInt(txtCupo.getText().trim());
+            if (cupo <= 0) {
+                AlertUtil.mostrarAdvertencia("Cupo inválido", "El cupo máximo debe ser mayor a 0.");
+                return;
+            }
             HorarioClase hc = horarioSeleccionado != null ? horarioSeleccionado : new HorarioClase();
             hc.setIdClase(cmbClase.getValue().getIdClase());
             hc.setIdEntrenador(cmbEntrenador.getValue().getId());
-            hc.setDiaSemana(txtDia.getText().trim());
-            hc.setHoraInicio(LocalTime.parse(txtHoraInicio.getText().trim()));
-            hc.setHoraFin(LocalTime.parse(txtHoraFin.getText().trim()));
-            hc.setCupoMaximo(Integer.parseInt(txtCupo.getText().trim()));
+            hc.setDiaSemana(dia);
+            hc.setHoraInicio(horaInicio);
+            hc.setHoraFin(horaFin);
+            hc.setCupoMaximo(cupo);
 
             if (horarioSeleccionado == null) {
                 claseHorarioDAO.insertarHorario(hc);
@@ -241,6 +268,9 @@ public class ClasesHorariosController implements Refrescable {
                         .findFirst()
                         .orElse(null);
                 if (existente != null
+                        && existente.getDiaSemana() != null
+                        && nuevo.getDiaSemana() != null
+                        && existente.getDiaSemana().trim().equalsIgnoreCase(nuevo.getDiaSemana().trim())
                         && existente.getHoraInicio().isBefore(nuevo.getHoraFin())
                         && existente.getHoraFin().isAfter(nuevo.getHoraInicio())) {
                     AlertUtil.mostrarAdvertencia("Conflicto de horario",
@@ -253,7 +283,10 @@ public class ClasesHorariosController implements Refrescable {
             }
 
             claseHorarioDAO.insertarInscripcion(nuevo.getIdHorarioClase(), idSocio);
-            AlertUtil.mostrarExito("Inscrito", "Socio inscrito correctamente en la clase.");
+            AlertUtil.mostrarExito("Inscrito", "Miembro inscrito correctamente en la clase.");
+            if (buscadorMiembros != null) {
+                buscadorMiembros.limpiarFiltro();
+            }
             cargarHorarios();
             cargarInscripciones();
         } catch (SQLException e) {

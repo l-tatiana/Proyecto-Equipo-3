@@ -7,6 +7,7 @@ import com.infinitygym.model.PlanMembresia;
 import com.infinitygym.model.Socio;
 import com.infinitygym.model.TipoMembresia;
 import com.infinitygym.util.AlertUtil;
+import com.infinitygym.util.BuscadorComboUtil;
 import com.infinitygym.util.MaterialIcons;
 import com.infinitygym.util.ReportePDFService;
 import javafx.beans.property.SimpleIntegerProperty;
@@ -28,7 +29,8 @@ import java.time.LocalDate;
 
 public class MembresiasController implements Refrescable {
 
-    @FXML private TextField txtBuscar;
+    @FXML private TextField txtBuscar, txtBuscarMiembro;
+    @FXML private Label lblCoincidenciasMiembro;
     @FXML private CheckBox chkMostrarInactivos;
     @FXML private ComboBox<Socio> cmbSocio;
     @FXML private ComboBox<TipoMembresia> cmbTipoMembresia;
@@ -42,10 +44,12 @@ public class MembresiasController implements Refrescable {
     private final MembresiaDAO membresiaDAO = new MembresiaDAO();
     private final SocioDAO socioDAO = new SocioDAO();
     private final CatalogoDAO catalogoDAO = new CatalogoDAO();
+    private BuscadorComboUtil.BuscadorCombo<Socio> buscadorMiembros;
     private PlanMembresia seleccionada;
 
     @FXML
     public void initialize() {
+        buscadorMiembros = BuscadorComboUtil.paraMiembros(txtBuscarMiembro, cmbSocio, lblCoincidenciasMiembro);
         dpFechaInicio.setValue(LocalDate.now());
         MaterialIcons.aplicarIconoBoton(btnGuardar, MaterialIcons.SAVE, 15, "#FFFFFF");
         MaterialIcons.aplicarIconoBoton(btnRenovar, MaterialIcons.REFRESH, 15, "#5EEAD4");
@@ -80,7 +84,7 @@ public class MembresiasController implements Refrescable {
                     if (item.startsWith("Vigente")) {
                         pill.getStyleClass().add("badge-active");
                         pill.setGraphic(MaterialIcons.crearIcono(MaterialIcons.CHECK_CIRCLE, 13, "#5EEAD4"));
-                    } else if (item.startsWith("Por vencer")) {
+                    } else if (item.startsWith("Por vencer") || item.startsWith("Pendiente")) {
                         pill.getStyleClass().add("badge-warning");
                         pill.setGraphic(MaterialIcons.crearIcono(MaterialIcons.WARNING, 13, "#FDE047"));
                     } else {
@@ -99,7 +103,8 @@ public class MembresiasController implements Refrescable {
         tblMembresias.getSelectionModel().selectedItemProperty().addListener((obs, o, n) -> {
             seleccionada = n;
             if (n != null) {
-                cmbSocio.getItems().stream().filter(s -> s.getIdSocio() == n.getIdSocio()).findFirst().ifPresent(cmbSocio::setValue);
+                buscadorMiembros.limpiarFiltro();
+                buscadorMiembros.getTodos().stream().filter(s -> s.getIdSocio() == n.getIdSocio()).findFirst().ifPresent(cmbSocio::setValue);
                 cmbTipoMembresia.getItems().stream().filter(t -> t.getIdTipoMembresia() == n.getIdTipoMembresia()).findFirst().ifPresent(cmbTipoMembresia::setValue);
                 dpFechaInicio.setValue(n.getFechaInicio());
                 dpFechaFin.setValue(n.getFechaFin());
@@ -123,10 +128,10 @@ public class MembresiasController implements Refrescable {
 
     private void cargarCombos() {
         try {
-            cmbSocio.setItems(FXCollections.observableArrayList(socioDAO.listar("", false)));
+            buscadorMiembros.actualizarDatos(socioDAO.listar("", false));
             cmbTipoMembresia.setItems(FXCollections.observableArrayList(catalogoDAO.listarTiposMembresia(false)));
         } catch (SQLException e) {
-            AlertUtil.mostrarError("Error", "No se pudieron cargar socios o tipos de membresía: " + e.getMessage());
+            AlertUtil.mostrarError("Error", "No se pudieron cargar miembros o tipos de membresía: " + e.getMessage());
         }
     }
 
@@ -160,6 +165,11 @@ public class MembresiasController implements Refrescable {
             LocalDate fin = dpFechaFin.getValue() != null
                     ? dpFechaFin.getValue()
                     : inicio.plusDays(cmbTipoMembresia.getValue().getDuracionDias());
+            if (fin.isBefore(inicio)) {
+                AlertUtil.mostrarAdvertencia("Fechas inválidas",
+                        "La fecha de vencimiento no puede ser anterior a la fecha de inicio.");
+                return;
+            }
 
             if (seleccionada == null) {
                 int idSocio = cmbSocio.getValue().getIdSocio();
@@ -170,9 +180,15 @@ public class MembresiasController implements Refrescable {
                         .orElse(null);
 
                 if (activaExistente != null) {
-                    if (activaExistente.getDiasRestantes() <= 7) {
+                    if (!activaExistente.isPagada()) {
+                        AlertUtil.mostrarAdvertencia("Membresía pendiente de pago",
+                                "El miembro " + cmbSocio.getValue().getNombreCompleto()
+                                        + " ya tiene una membresía pendiente de pago (#" + activaExistente.getIdMembresia()
+                                        + " - \"" + activaExistente.getTipoMembresiaDesc() + "\").\n\n"
+                                        + "Registra su cobro en Pagos y Caja (o elimínala lógicamente) antes de asignar otra.");
+                    } else if (activaExistente.getDiasRestantes() <= 7) {
                         boolean renovar = AlertUtil.confirmar("Membresía por vencer",
-                                "El socio " + cmbSocio.getValue().getNombreCompleto()
+                                "El miembro " + cmbSocio.getValue().getNombreCompleto()
                                         + " ya tiene la membresía \"" + activaExistente.getTipoMembresiaDesc()
                                         + "\" por vencer el " + activaExistente.getFechaFin()
                                         + " (" + activaExistente.getDiasRestantes() + " días).\n\n"
@@ -186,7 +202,7 @@ public class MembresiasController implements Refrescable {
                         }
                     } else {
                         AlertUtil.mostrarAdvertencia("Membresía activa existente",
-                                "El socio " + cmbSocio.getValue().getNombreCompleto()
+                                "El miembro " + cmbSocio.getValue().getNombreCompleto()
                                         + " ya tiene una membresía activa (\"" + activaExistente.getTipoMembresiaDesc()
                                         + "\", vence el " + activaExistente.getFechaFin() + ").\n\n"
                                         + "No se pueden asignar dos membresías activas a la misma persona.");
@@ -195,7 +211,8 @@ public class MembresiasController implements Refrescable {
                 }
 
                 membresiaDAO.insertarPlan(tipo.getIdTipoMembresia(), inicio, fin, idSocio);
-                AlertUtil.mostrarExito("Registrada", "Plan de membresía asignado correctamente.");
+                AlertUtil.mostrarExito("Membresía Registrada (Pendiente de pago)",
+                        "Plan asignado correctamente.\nRegistra el cobro en Pagos y Caja para activar el acceso del miembro.");
             } else {
                 membresiaDAO.actualizarPlan(seleccionada.getIdMembresia(), cmbTipoMembresia.getValue().getIdTipoMembresia(), inicio, fin, cmbSocio.getValue().getIdSocio());
                 AlertUtil.mostrarExito("Actualizada", "Plan de membresía actualizado.");
@@ -211,6 +228,12 @@ public class MembresiasController implements Refrescable {
     private void handleRenovar() {
         if (seleccionada == null) {
             AlertUtil.mostrarAdvertencia("Selección requerida", "Selecciona en la tabla la membresía que deseas renovar.");
+            return;
+        }
+        if (seleccionada.isActivo() && !seleccionada.isPagada()) {
+            AlertUtil.mostrarAdvertencia("Cobro pendiente",
+                    "La membresía #" + seleccionada.getIdMembresia() + " de " + seleccionada.getNombreSocio()
+                            + " aún está pendiente de pago.\n\nRegistra primero su pago en Pagos y Caja antes de renovarla.");
             return;
         }
         TipoMembresia tipo = cmbTipoMembresia.getValue() != null
@@ -275,8 +298,12 @@ public class MembresiasController implements Refrescable {
     @FXML
     private void handleLimpiar() {
         seleccionada = null;
+        if (buscadorMiembros != null) {
+            buscadorMiembros.limpiarFiltro();
+        }
         cmbSocio.setValue(null);
         cmbTipoMembresia.setValue(null);
+        buscadorMiembros = BuscadorComboUtil.paraMiembros(txtBuscarMiembro, cmbSocio, lblCoincidenciasMiembro);
         dpFechaInicio.setValue(LocalDate.now());
         dpFechaFin.setValue(null);
         tblMembresias.getSelectionModel().clearSelection();

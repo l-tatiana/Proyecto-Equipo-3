@@ -16,32 +16,40 @@
             <padding><Insets top="14"/></padding>
 
             <VBox styleClass="surface-card" spacing="12">
-                <HBox alignment="CENTER_LEFT" spacing="12">
-                    <Label text="Registrar Pago de Membresía" styleClass="section-title" HBox.hgrow="ALWAYS"/>
-                    <CheckBox fx:id="chkPagosInactivos" text="Mostrar anulados (lógico)" onAction="#cargarPagos"/>
-                </HBox>
+                <Label text="Registrar Pago de Membresía" styleClass="section-title"/>
 
                 <GridPane hgap="12" vgap="10">
                     <columnConstraints>
-                        <ColumnConstraints percentWidth="36"/>
-                        <ColumnConstraints percentWidth="24"/>
                         <ColumnConstraints percentWidth="20"/>
-                        <ColumnConstraints percentWidth="20"/>
+                        <ColumnConstraints percentWidth="32"/>
+                        <ColumnConstraints percentWidth="18"/>
+                        <ColumnConstraints percentWidth="15"/>
+                        <ColumnConstraints percentWidth="15"/>
                     </columnConstraints>
 
                     <VBox spacing="4" GridPane.columnIndex="0">
-                        <Label text="Plan de Membresía *" styleClass="field-label"/>
-                        <ComboBox fx:id="cmbMembresia" maxWidth="Infinity" promptText="Seleccionar membresía" onAction="#autocompletarMonto"/>
+                        <HBox alignment="CENTER_LEFT" spacing="6">
+                            <Label text="Buscar Miembro / Plan" styleClass="field-label" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                            <Label fx:id="lblCoincidenciasMemb" text="" style="-fx-text-fill: #A78BFA; -fx-font-size: 11px; -fx-font-weight: 600;"/>
+                        </HBox>
+                        <TextField fx:id="txtBuscarMembresia" promptText="Nombre, plan o #ID..."/>
                     </VBox>
                     <VBox spacing="4" GridPane.columnIndex="1">
+                        <HBox alignment="CENTER_LEFT" spacing="8">
+                            <Label text="Plan de Membresía *" styleClass="field-label" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                            <CheckBox fx:id="chkSoloPendientesPago" text="Solo pendientes (0)" onAction="#cargarCombos" style="-fx-font-size: 11px;"/>
+                        </HBox>
+                        <ComboBox fx:id="cmbMembresia" maxWidth="Infinity" promptText="Seleccionar membresía" onAction="#autocompletarMonto"/>
+                    </VBox>
+                    <VBox spacing="4" GridPane.columnIndex="2">
                         <Label text="Método de Pago *" styleClass="field-label"/>
                         <ComboBox fx:id="cmbMetodoPagoMemb" maxWidth="Infinity" promptText="Efectivo / Tarjeta"/>
                     </VBox>
-                    <VBox spacing="4" GridPane.columnIndex="2">
+                    <VBox spacing="4" GridPane.columnIndex="3">
                         <Label text="Monto ($) *" styleClass="field-label"/>
                         <TextField fx:id="txtMontoPago" promptText="55.00"/>
                     </VBox>
-                    <VBox spacing="4" GridPane.columnIndex="3">
+                    <VBox spacing="4" GridPane.columnIndex="4">
                         <Label text="Período (Meses) *" styleClass="field-label"/>
                         <TextField fx:id="txtPeriodoPago" text="1"/>
                     </VBox>
@@ -56,16 +64,20 @@
                 </HBox>
             </VBox>
 
-            <VBox styleClass="surface-card" VBox.vgrow="ALWAYS">
+            <VBox styleClass="surface-card" spacing="10" VBox.vgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <Label text="Historial de Pagos Registrados" styleClass="section-title" HBox.hgrow="ALWAYS"/>
+                    <CheckBox fx:id="chkPagosInactivos" text="Mostrar anulados (lógico)" onAction="#cargarPagos"/>
+                </HBox>
                 <TableView fx:id="tblPagos" VBox.vgrow="ALWAYS">
                     <columns>
-                        <TableColumn fx:id="colPagoId" text="ID" prefWidth="60"/>
-                        <TableColumn fx:id="colPagoFecha" text="Fecha" prefWidth="150"/>
-                        <TableColumn fx:id="colPagoSocio" text="Socio" prefWidth="200"/>
+                        <TableColumn fx:id="colPagoId" text="ID" prefWidth="55"/>
+                        <TableColumn fx:id="colPagoFecha" text="Fecha" prefWidth="155"/>
+                        <TableColumn fx:id="colPagoSocio" text="Miembro" prefWidth="190"/>
                         <TableColumn fx:id="colPagoPlan" text="Plan" prefWidth="175"/>
-                        <TableColumn fx:id="colPagoMetodo" text="Método" prefWidth="120"/>
-                        <TableColumn fx:id="colPagoMonto" text="Monto" prefWidth="105"/>
-                        <TableColumn fx:id="colPagoEstado" text="Estado" prefWidth="105"/>
+                        <TableColumn fx:id="colPagoMetodo" text="Método" prefWidth="115"/>
+                        <TableColumn fx:id="colPagoMonto" text="Monto" prefWidth="95"/>
+                        <TableColumn fx:id="colPagoEstado" text="Estado" prefWidth="125"/>
                     </columns>
                     <columnResizePolicy>
                         <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>
@@ -81,17 +93,15 @@
             <padding><Insets top="14"/></padding>
 
             <VBox styleClass="surface-card" spacing="12">
-                <HBox alignment="CENTER_LEFT" spacing="12">
-                    <Label text="Punto de Venta Rápido (Descuento Automático de Inventario)" styleClass="section-title" HBox.hgrow="ALWAYS"/>
-                    <CheckBox fx:id="chkVentasInactivas" text="Mostrar anuladas (lógico)" onAction="#cargarVentas"/>
-                </HBox>
+                <Label text="Punto de Venta Rápido (Descuento Automático de Inventario)" styleClass="section-title"/>
 
                 <GridPane hgap="12" vgap="10">
                     <columnConstraints>
-                        <ColumnConstraints percentWidth="34"/>
-                        <ColumnConstraints percentWidth="12"/>
+                        <ColumnConstraints percentWidth="26"/>
+                        <ColumnConstraints percentWidth="10"/>
+                        <ColumnConstraints percentWidth="20"/>
+                        <ColumnConstraints percentWidth="20"/>
                         <ColumnConstraints percentWidth="24"/>
-                        <ColumnConstraints percentWidth="30"/>
                     </columnConstraints>
 
                     <VBox spacing="4" GridPane.columnIndex="0">
@@ -107,30 +117,66 @@
                         <ComboBox fx:id="cmbMetodoPagoVenta" maxWidth="Infinity" promptText="Efectivo / Tarjeta"/>
                     </VBox>
                     <VBox spacing="4" GridPane.columnIndex="3">
-                        <Label text="Socio (Opcional)" styleClass="field-label"/>
+                        <HBox alignment="CENTER_LEFT" spacing="6">
+                            <Label text="Buscar Miembro" styleClass="field-label" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                            <Label fx:id="lblCoincidenciasSocioVenta" text="" style="-fx-text-fill: #A78BFA; -fx-font-size: 11px; -fx-font-weight: 600;"/>
+                        </HBox>
+                        <TextField fx:id="txtBuscarSocioVenta" promptText="Nombre o identidad..."/>
+                    </VBox>
+                    <VBox spacing="4" GridPane.columnIndex="4">
+                        <Label text="Miembro (Opcional)" styleClass="field-label"/>
                         <ComboBox fx:id="cmbSocioVenta" maxWidth="Infinity" promptText="Cliente General"/>
                     </VBox>
                 </GridPane>
 
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Button fx:id="btnAgregarCarrito" text="+ Agregar al Carrito" onAction="#handleAgregarAlCarrito" styleClass="btn-success"/>
+                    <Button text="Quitar ítem" onAction="#handleQuitarDelCarrito" styleClass="btn-secondary"/>
+                    <Button text="Vaciar carrito" onAction="#handleVaciarCarrito" styleClass="btn-secondary"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label text="Total Carrito:" styleClass="field-label"/>
+                    <Label fx:id="lblTotalCarrito" text="\$0.00" style="-fx-text-fill: #FDE047; -fx-font-size: 16px; -fx-font-weight: 800;"/>
+                </HBox>
+
+                <TableView fx:id="tblCarrito" prefHeight="118" minHeight="96" maxHeight="132">
+                    <placeholder>
+                        <Label text="Carrito vacío — agrega uno o varios productos para cobrar juntos" style="-fx-text-fill: #9A8FBC;"/>
+                    </placeholder>
+                    <columns>
+                        <TableColumn fx:id="colCarProducto" text="Producto en Carrito" prefWidth="280"/>
+                        <TableColumn fx:id="colCarCantidad" text="Cant." prefWidth="80"/>
+                        <TableColumn fx:id="colCarPrecio" text="Precio Unit." prefWidth="115"/>
+                        <TableColumn fx:id="colCarSubtotal" text="Subtotal" prefWidth="120"/>
+                    </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>
+                    </columnResizePolicy>
+                </TableView>
+
                 <HBox spacing="10">
                     <Button text="Cobrar y Registrar Venta" onAction="#handleRegistrarVenta" styleClass="btn-primary"/>
                     <Button fx:id="btnEstadoVenta" text="Anular Venta (Lógico)" onAction="#handleCambiarEstadoVenta" styleClass="btn-danger"/>
+                    <Button text="Ver Detalle" onAction="#handleVerDetalleVenta" styleClass="btn-secondary"/>
                     <Region HBox.hgrow="ALWAYS"/>
                     <Button text="Recibo Venta PDF" onAction="#handleReciboVentaPdf" styleClass="btn-secondary"/>
                     <Button text="Reporte Financiero PDF" onAction="#handleReporteFinancieroPdf" styleClass="btn-gold"/>
                 </HBox>
             </VBox>
 
-            <VBox styleClass="surface-card" VBox.vgrow="ALWAYS">
+            <VBox styleClass="surface-card" spacing="10" VBox.vgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <Label text="Historial de Ventas Registradas" styleClass="section-title" HBox.hgrow="ALWAYS"/>
+                    <CheckBox fx:id="chkVentasInactivas" text="Mostrar anuladas (lógico)" onAction="#cargarVentas"/>
+                </HBox>
                 <TableView fx:id="tblVentas" VBox.vgrow="ALWAYS">
                     <columns>
-                        <TableColumn fx:id="colVentaId" text="ID" prefWidth="60"/>
-                        <TableColumn fx:id="colVentaFecha" text="Fecha y Hora" prefWidth="160"/>
-                        <TableColumn fx:id="colVentaCliente" text="Cliente / Socio" prefWidth="200"/>
-                        <TableColumn fx:id="colVentaEmpleado" text="Atendido por" prefWidth="180"/>
-                        <TableColumn fx:id="colVentaMetodo" text="Método" prefWidth="120"/>
-                        <TableColumn fx:id="colVentaTotal" text="Total" prefWidth="105"/>
-                        <TableColumn fx:id="colVentaEstado" text="Estado" prefWidth="105"/>
+                        <TableColumn fx:id="colVentaId" text="ID" prefWidth="55"/>
+                        <TableColumn fx:id="colVentaFecha" text="Fecha y Hora" prefWidth="155"/>
+                        <TableColumn fx:id="colVentaCliente" text="Cliente / Miembro" prefWidth="190"/>
+                        <TableColumn fx:id="colVentaEmpleado" text="Atendido por" prefWidth="170"/>
+                        <TableColumn fx:id="colVentaMetodo" text="Método" prefWidth="115"/>
+                        <TableColumn fx:id="colVentaTotal" text="Total" prefWidth="95"/>
+                        <TableColumn fx:id="colVentaEstado" text="Estado" prefWidth="125"/>
                     </columns>
                     <columnResizePolicy>
                         <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>

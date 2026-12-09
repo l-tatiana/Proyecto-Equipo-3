@@ -57,9 +57,15 @@ public class PersonalController implements Refrescable {
 
     @FXML
     public void initialize() {
+        ValidacionUtil.aplicarMascaraIdentidad(txtIdentidad);
+        ValidacionUtil.aplicarMascaraTelefono(txtTelefono);
         MaterialIcons.configurarComboConIcono(cmbSexo, desc -> MaterialIcons.crearIconoSexo(desc, 16));
         MaterialIcons.configurarComboConIcono(cmbRol, desc -> MaterialIcons.crearIconoRol(desc, 16));
         MaterialIcons.aplicarIconoBoton(btnCambiarFoto, MaterialIcons.CAMERA, 14, "#E9D5FF");
+        if (btnQuitarFoto != null) {
+            btnQuitarFoto.setGraphic(MaterialIcons.crearIcono(MaterialIcons.DELETE, 15, "#FCA5A5"));
+            btnQuitarFoto.setContentDisplay(javafx.scene.control.ContentDisplay.GRAPHIC_ONLY);
+        }
         MaterialIcons.aplicarIconoBoton(btnGuardar, MaterialIcons.SAVE, 15, "#FFFFFF");
         actualizarBtnEstado(true);
 
@@ -215,24 +221,79 @@ public class PersonalController implements Refrescable {
             AlertUtil.mostrarAdvertencia("Validación", "Completa identidad, nombres, apellidos, teléfono, correo, sexo y rol.");
             return;
         }
-        String identidadNormalizada = ValidacionUtil.normalizarIdentidad(txtIdentidad.getText());
-        if (identidadNormalizada == null) {
-            AlertUtil.mostrarAdvertencia("Identidad inválida",
-                    "El número de identidad debe tener exactamente 13 dígitos (formato 0000-0000-00000).");
+        String identidadNormalizada;
+        if (seleccionado == null) {
+            identidadNormalizada = ValidacionUtil.normalizarIdentidad(txtIdentidad.getText());
+            if (identidadNormalizada == null) {
+                AlertUtil.mostrarAdvertencia("Identidad inválida",
+                        "El número de identidad debe tener exactamente 13 dígitos (formato 0000-0000-00000).");
+                return;
+            }
+            txtIdentidad.setText(identidadNormalizada);
+        } else {
+            identidadNormalizada = seleccionado.getNumIdentidad();
+        }
+        if (!ValidacionUtil.contieneLetras(txtNombres.getText()) || !ValidacionUtil.contieneLetras(txtApellidos.getText())) {
+            AlertUtil.mostrarAdvertencia("Nombre inválido", "Los nombres y apellidos deben contener letras válidas.");
             return;
         }
-        txtIdentidad.setText(identidadNormalizada);
+        if (ValidacionUtil.excedeLongitud(txtNombres.getText(), 45) || ValidacionUtil.excedeLongitud(txtApellidos.getText(), 45)) {
+            AlertUtil.mostrarAdvertencia("Texto demasiado largo", "Nombres y apellidos no pueden superar 45 caracteres.");
+            return;
+        }
+        String telefonoNormalizado = ValidacionUtil.normalizarTelefono(txtTelefono.getText());
+        if (telefonoNormalizado == null) {
+            AlertUtil.mostrarAdvertencia("Teléfono inválido",
+                    "El teléfono debe tener exactamente 8 dígitos (ejemplo: 9999-8888).");
+            return;
+        }
+        txtTelefono.setText(telefonoNormalizado);
+        if (!ValidacionUtil.esCorreoValido(txtCorreo.getText())) {
+            AlertUtil.mostrarAdvertencia("Correo inválido",
+                    "Ingresa un correo electrónico válido (ejemplo: empleado@infinitygym.com, máximo 100 caracteres).");
+            return;
+        }
+        if (ValidacionUtil.excedeLongitud(txtEspecialidad.getText(), 45)) {
+            AlertUtil.mostrarAdvertencia("Texto demasiado largo", "La especialidad no puede superar 45 caracteres.");
+            return;
+        }
+        String usuarioTexto = txtUsuario.getText() != null ? txtUsuario.getText().trim() : "";
+        String passPlano = txtPassword.getText() != null ? txtPassword.getText().trim() : "";
+        if (!usuarioTexto.isEmpty()) {
+            if (usuarioTexto.length() > 50 || usuarioTexto.contains(" ")) {
+                AlertUtil.mostrarAdvertencia("Usuario inválido",
+                        "El nombre de usuario no puede contener espacios ni superar 50 caracteres.");
+                return;
+            }
+            boolean esCuentaNueva = seleccionado == null
+                    || seleccionado.getUsuarioNombre() == null
+                    || seleccionado.getUsuarioNombre().isBlank();
+            if (esCuentaNueva && passPlano.isEmpty()) {
+                AlertUtil.mostrarAdvertencia("Contraseña requerida",
+                        "Para crear una cuenta de acceso debes ingresar una contraseña (mínimo 4 caracteres).");
+                return;
+            }
+        } else if (!passPlano.isEmpty()) {
+            AlertUtil.mostrarAdvertencia("Usuario requerido",
+                    "Ingresaste una contraseña pero dejaste el nombre de usuario vacío.");
+            return;
+        }
+        if (!passPlano.isEmpty() && passPlano.length() < 4) {
+            AlertUtil.mostrarAdvertencia("Contraseña demasiado corta",
+                    "La contraseña debe tener al menos 4 caracteres.");
+            return;
+        }
         try {
             Empleado e = seleccionado != null ? seleccionado : new Empleado();
             e.setNumIdentidad(identidadNormalizada);
             e.setNombres(txtNombres.getText().trim());
             e.setApellidos(txtApellidos.getText().trim());
-            e.setTelefono(txtTelefono.getText().trim());
+            e.setTelefono(telefonoNormalizado);
             e.setCorreo(txtCorreo.getText().trim());
             e.setIdSexo(cmbSexo.getValue().getId());
             e.setIdRol(cmbRol.getValue().getId());
             e.setEspecialidad(txtEspecialidad.getText().trim());
-            e.setUsuarioNombre(txtUsuario.getText().trim());
+            e.setUsuarioNombre(usuarioTexto);
 
             if (archivoFotoPendiente != null) {
                 String fotoAnterior = e.getRutaFoto();
@@ -243,7 +304,6 @@ public class PersonalController implements Refrescable {
                 e.setRutaFoto(rutaFotoActual);
             }
 
-            String passPlano = txtPassword.getText() != null ? txtPassword.getText().trim() : "";
             String hash = passPlano.isEmpty() ? "" : PasswordUtil.hashPassword(passPlano);
 
             if (seleccionado == null) {

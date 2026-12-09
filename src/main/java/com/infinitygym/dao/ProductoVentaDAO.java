@@ -1,5 +1,7 @@
 package com.infinitygym.dao;
 
+import com.infinitygym.model.DetalleVenta;
+import com.infinitygym.model.MovimientoInventario;
 import com.infinitygym.model.Producto;
 import com.infinitygym.model.Venta;
 import com.infinitygym.util.ConexionBD;
@@ -134,6 +136,97 @@ public class ProductoVentaDAO {
             int idVenta = cs.getInt(6);
             bitacoraDAO.registrar("venta", "INSERT", "Venta #" + idVenta + " (Producto #" + idProducto + " x" + cantidad + ")");
             return idVenta;
+        }
+    }
+
+    public int registrarVentaConCarrito(int idEmpleado, int idMetodoPago, Integer idSocio,
+                                        int idUsuario, List<DetalleVenta> items) throws SQLException {
+        if (items == null || items.isEmpty()) {
+            throw new SQLException("El carrito de venta está vacío.");
+        }
+        try (Connection conn = ConexionBD.getInstancia().getConexion()) {
+            int idVenta;
+            try (CallableStatement csVenta = conn.prepareCall("{CALL sp_venta_insertar(?, ?, ?, ?, ?)}")) {
+                csVenta.setInt(1, idEmpleado);
+                csVenta.setInt(2, idMetodoPago);
+                csVenta.setInt(3, idSocio != null ? idSocio : 0);
+                csVenta.setInt(4, idUsuario);
+                csVenta.registerOutParameter(5, Types.INTEGER);
+                csVenta.execute();
+                idVenta = csVenta.getInt(5);
+            }
+
+            try (CallableStatement csDet = conn.prepareCall("{CALL sp_detalle_venta_insertar(?, ?, ?, ?, ?)}")) {
+                for (DetalleVenta item : items) {
+                    csDet.setInt(1, idVenta);
+                    csDet.setInt(2, item.getIdProducto());
+                    csDet.setInt(3, item.getCantidad());
+                    csDet.setInt(4, idUsuario);
+                    csDet.registerOutParameter(5, Types.INTEGER);
+                    csDet.execute();
+                }
+            }
+            return idVenta;
+        }
+    }
+
+    public List<DetalleVenta> listarDetalleVenta(int idVenta) throws SQLException {
+        List<DetalleVenta> lista = new ArrayList<>();
+        String sql = "{CALL sp_detalle_venta_listar(?)}";
+        try (Connection conn = ConexionBD.getInstancia().getConexion();
+             CallableStatement cs = conn.prepareCall(sql)) {
+            cs.setInt(1, idVenta);
+            try (ResultSet rs = cs.executeQuery()) {
+                while (rs.next()) {
+                    DetalleVenta d = new DetalleVenta();
+                    d.setIdDetalleVenta(rs.getInt("id_detalle_venta"));
+                    d.setIdVenta(rs.getInt("id_venta"));
+                    d.setIdProducto(rs.getInt("id_producto"));
+                    d.setProductoNombre(rs.getString("producto_nombre"));
+                    d.setCantidad(rs.getInt("detalle_venta_cantidad"));
+                    d.setPrecioUnitario(rs.getBigDecimal("detalle_venta_precio_unitario"));
+                    d.setSubtotal(rs.getBigDecimal("detalle_venta_subtotal"));
+                    lista.add(d);
+                }
+            }
+        }
+        return lista;
+    }
+
+    public List<MovimientoInventario> listarMovimientosInventario(Integer idProducto) throws SQLException {
+        List<MovimientoInventario> lista = new ArrayList<>();
+        String sql = "{CALL sp_movimiento_inventario_listar(?)}";
+        try (Connection conn = ConexionBD.getInstancia().getConexion();
+             CallableStatement cs = conn.prepareCall(sql)) {
+            cs.setInt(1, idProducto != null ? idProducto : 0);
+            try (ResultSet rs = cs.executeQuery()) {
+                while (rs.next()) {
+                    MovimientoInventario m = new MovimientoInventario();
+                    m.setIdMovimiento(rs.getInt("id_movimiento_inventario"));
+                    m.setTipo(rs.getString("movimiento_inventario_tipo"));
+                    m.setCantidad(rs.getInt("movimiento_inventario_cantidad"));
+                    Timestamp ts = rs.getTimestamp("movimiento_inventario_fecha");
+                    if (ts != null) m.setFecha(ts.toLocalDateTime());
+                    m.setMotivo(rs.getString("motivo"));
+                    m.setIdProducto(rs.getInt("id_producto"));
+                    m.setProductoNombre(rs.getString("producto_nombre"));
+                    lista.add(m);
+                }
+            }
+        }
+        return lista;
+    }
+
+    public void ajustarInventario(int idProducto, String tipo, int cantidad, String motivo, int idUsuario) throws SQLException {
+        String sql = "{CALL sp_inventario_ajustar(?, ?, ?, ?, ?)}";
+        try (Connection conn = ConexionBD.getInstancia().getConexion();
+             CallableStatement cs = conn.prepareCall(sql)) {
+            cs.setInt(1, idProducto);
+            cs.setString(2, tipo);
+            cs.setInt(3, cantidad);
+            cs.setString(4, motivo);
+            cs.setInt(5, idUsuario);
+            cs.execute();
         }
     }
 

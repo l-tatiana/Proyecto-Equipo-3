@@ -14,12 +14,18 @@ Proyecto desarrollado para la clase de **Programación Orientada a Objetos** baj
 ## Puesta en Marcha
 
 ### 1. Base de Datos MySQL
-Ejecuta en MySQL Workbench (sobre tu esquema `proyecto_gimnasio_bd`):
-1. `sql/01_procedimientos_almacenados.sql` — Crea todos los procedimientos almacenados (CRUD, eliminado lógico, reactivación, autenticación, validaciones de negocio, dashboard KPIs/gráficos y bitácora) y garantiza la columna `estado` en los catálogos `sexo`, `rol` e `historial_medico`.
-2. `sql/02_datos_prueba.sql` *(opcional, idempotente)* — Inserta catálogos base (`Administrador`, `Recepcionista`, `Entrenador`, `Vendedor`), datos de muestra para el Dashboard y el usuario administrador inicial:
-   - **Usuario:** `admin`
-   - **Contraseña:** `admin123`
-3. `sql/03_foto_perfil.sql` — Agrega la columna `persona_foto` en `persona` y los procedimientos para gestión de fotografías de perfil.
+**Opción recomendada (1 solo paso):** importa el dump final completo en MySQL Workbench (**File → Run SQL Script...**) o desde terminal:
+- `sql/proyecto_gimnasio_bd_final_completo.sql` — Crea el esquema completo `proyecto_gimnasio_bd` (23 tablas), todos los datos actuales y los 102 procedimientos almacenados (sin cláusulas `DEFINER`, 100% portable en MySQL 8.0+).
+
+**Credenciales de prueba incluidas en el dump final:**
+| Rol | Usuario | Contraseña |
+|---|---|---|
+| Administrador | `admin` | `admin123` |
+| Recepcionista | `Recepcion` | `admin123` |
+| Vendedor | `vendedor` | `admin123` |
+| Entrenador | `entrenador` | `admin123` |
+
+*(Alternativa paso a paso sobre esquema vacío: ejecutar `sql/01_procedimientos_almacenados.sql`, `sql/02_datos_prueba.sql` y `sql/03_foto_perfil.sql`.)*
 
 ### 2. Configurar Credenciales de MySQL
 Copia `src/main/resources/config/db.properties.example` como `src/main/resources/config/db.properties` y edita `db.user` y `db.password` con tus credenciales locales de MySQL (ese archivo está en `.gitignore` para no subir contraseñas al repositorio), o ajústalo directamente desde la pantalla de inicio de sesión mediante el botón **"Configurar BD"**.
@@ -41,11 +47,13 @@ mvn compile javafx:run
 - **Vendedor:** Dashboard, Ventas en Tienda, Productos e Inventario, y Reportes PDF.
 - **Entrenador:** Miembros (solo lectura), Clases y Horarios, y Reportes PDF.
 
-## Validaciones de Negocio
-- **Número de identidad:** Estandarizado a 13 dígitos con formato `XXXX-XXXX-XXXXX` en Socios y Personal (`ValidacionUtil`).
+## Validaciones de Negocio y Formularios
+- **Identidad, teléfono y correo (`ValidacionUtil`):** Identidad estandarizada a 13 dígitos (`XXXX-XXXX-XXXXX`), teléfono de 8 dígitos (`XXXX-XXXX`), validación de correo electrónico y límites exactos por columna MySQL en Socios, Personal y Catálogos.
 - **Edad de socios:** Bloqueo de menores de 10 años, mayores de 90 años y fechas futuras; confirmación de autorización de adulto responsable para edades entre 10 y 18 años.
-- **Membresías:** Un socio no puede tener dos membresías activas simultáneas; las membresías próximas a vencer o vencidas se extienden con el botón **Renovar**.
-- **Clases y horarios:** Un socio no puede estar inscrito en dos clases con horarios que se traslapen.
+- **Cuentas de personal:** Validación de usuario sin espacios y contraseña obligatoria (mínimo 4 caracteres) al crear cuentas nuevas.
+- **Membresías:** Fecha de fin nunca anterior a fecha de inicio; un socio no puede tener dos membresías activas simultáneas; renovación directa con el botón **Renovar**.
+- **Pagos, ventas e inventario:** Montos, precios, cantidades y períodos estrictamente mayores a 0 (dentro de `DECIMAL(10,2)`), verificación de stock disponible antes de vender, stock actual y mínimo no negativos, y descuentos nunca mayores al precio del plan.
+- **Clases y horarios:** Días de la semana en texto válido, hora de fin posterior a hora de inicio, cupo positivo, prevención de inscripciones duplicadas y detección de traslapes de horario el mismo día.
 
 ## Estructura MVC
 - `com.infinitygym.model`: Entidades POO (`EntidadBase`, `Persona` → `Socio` / `Empleado`, `CatalogoItem`, `TipoMembresia`, `PlanMembresia`, `PagoMembresia`, `Acceso`, `Producto`, `Venta`, `ClaseGimnasio`, `HorarioClase`, `InscripcionClase`, `BitacoraAuditoria`, `DashboardResumen`).

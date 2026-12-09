@@ -42,7 +42,8 @@
         </HBox>
     </VBox>
 
-    <VBox styleClass="surface-card" VBox.vgrow="ALWAYS">
+    <VBox styleClass="surface-card" spacing="10" VBox.vgrow="ALWAYS">
+        <Label text="Disciplinas y Clases Registradas" styleClass="section-title"/>
         <TableView fx:id="tblClases" VBox.vgrow="ALWAYS">
             <columns>
                 <TableColumn fx:id="colId" text="ID" prefWidth="65"/>

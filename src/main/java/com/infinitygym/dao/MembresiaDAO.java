@@ -44,6 +44,7 @@ public class MembresiaDAO {
                     pm.setNombreSocio(rs.getString("nombre_socio"));
                     pm.setEstado(rs.getInt("estado"));
                     pm.setDiasRestantes(rs.getInt("dias_restantes"));
+                    pm.setPagada(rs.getInt("pagada") == 1);
                     lista.add(pm);
                 }
             }

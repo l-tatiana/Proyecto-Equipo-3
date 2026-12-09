@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.infinitygym.util.AmbientGlowPane?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.image.ImageView?>
@@ -9,70 +10,87 @@
            xmlns="http://javafx.com/javafx/25"
            xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="com.infinitygym.controller.LoginController"
-           styleClass="root">
+           style="-fx-background-color: #070512;">
 
-    <!-- Fondo panorámico a pantalla completa (hombre y mujer a la izquierda-centro) -->
-    <ImageView fx:id="imgPortada" managed="false" preserveRatio="false" smooth="true"/>
+    <!-- Fondo espacial animado (#070512 + halos morados + estrellas suaves) -->
+    <AmbientGlowPane/>
 
-    <!-- Degradado sutil hacia la derecha para máximo contraste del cristal -->
-    <Pane styleClass="login-bg-scrim" mouseTransparent="true"/>
+    <!-- Contenedor centrado con dos tarjetas independientes (~22px de separación) -->
+    <HBox alignment="CENTER" spacing="22" maxWidth="980" maxHeight="600" prefHeight="600" fillHeight="true">
+        <padding><Insets top="24" right="28" bottom="24" left="28"/></padding>
 
-    <!-- Tarjeta translúcida flotante al frente en el lado derecho -->
-    <HBox alignment="CENTER_RIGHT" fillHeight="false">
-        <padding><Insets top="28" right="48" bottom="28" left="28"/></padding>
+        <!-- A) Tarjeta Izquierda: Portada Hero (~55%) -->
+        <StackPane fx:id="heroCard" prefWidth="515" minWidth="360" maxWidth="560" prefHeight="600"
+                   HBox.hgrow="ALWAYS" styleClass="login-hero-card">
+            <ImageView fx:id="imgPortada" managed="false" preserveRatio="false" smooth="true"/>
+            <Pane styleClass="login-hero-gradient" mouseTransparent="true"/>
 
-        <VBox fx:id="loginGlassCard" alignment="CENTER" spacing="14"
-              prefWidth="376" minWidth="350" maxWidth="390"
-              styleClass="login-glass-card">
+            <VBox alignment="BOTTOM_LEFT" spacing="10" mouseTransparent="true">
+                <padding><Insets top="24" right="28" bottom="28" left="28"/></padding>
+                <Label text="INFINITY GYM · FITNESS &amp; FUERZA" styleClass="login-hero-badge"/>
+                <Label text="Supera tus límites cada día" styleClass="login-hero-title" wrapText="true"/>
+                <Label text="Gestión integral de miembros, membresías, acceso y clases."
+                       styleClass="login-hero-subtitle" wrapText="true"/>
+            </VBox>
+        </StackPane>
 
-            <!-- Logo Infinity Gym -->
+        <!-- B) Tarjeta Derecha: Formulario Dark Liquid Glass (~45%, ~420px) -->
+        <VBox fx:id="loginGlassCard" alignment="CENTER" spacing="15"
+              prefWidth="420" minWidth="380" maxWidth="440" prefHeight="600"
+              styleClass="login-liquid-card">
+
+            <!-- Logo limpio arriba + subtítulo en dorado suave -->
             <VBox alignment="CENTER" spacing="4">
-                <StackPane fx:id="logoContainer" prefHeight="112" prefWidth="182"/>
-                <Label text="Iniciar Sesión" styleClass="login-glass-title"/>
-                <Label text="Bienvenido de nuevo · Infinity Gym" styleClass="login-glass-subtitle"/>
+                <StackPane fx:id="logoContainer" prefHeight="104" prefWidth="180"/>
+                <Label text="Control de Acceso y Gestión" styleClass="login-liquid-subtitle"/>
             </VBox>
 
-            <VBox spacing="12" fillWidth="true">
-                <!-- Campo Usuario con ícono integrado -->
-                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="login-input-pill, login-input-pill-cyan">
-                    <StackPane fx:id="icoInputUsuario" prefWidth="20" prefHeight="20"/>
-                    <TextField fx:id="txtUsuario" promptText="Usuario (Ej. admin)"
-                               onAction="#handleLogin" HBox.hgrow="ALWAYS" styleClass="login-pill-field"/>
-                </HBox>
+            <Separator opacity="0.24"/>
 
-                <!-- Campo Contraseña con ícono integrado + botón mostrar -->
-                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="login-input-pill, login-input-pill-purple">
-                    <StackPane fx:id="icoInputPassword" prefWidth="20" prefHeight="20"/>
-                    <StackPane HBox.hgrow="ALWAYS">
-                        <PasswordField fx:id="txtPassword" promptText="Contraseña"
-                                       onAction="#handleLogin" styleClass="login-pill-field"/>
-                        <TextField fx:id="txtPasswordVisible" promptText="Contraseña"
+            <VBox spacing="13" fillWidth="true">
+                <!-- Campo Usuario -->
+                <VBox spacing="6" fillWidth="true">
+                    <Label fx:id="lblUsuario" text="Usuario" styleClass="login-field-label"/>
+                    <TextField fx:id="txtUsuario" promptText="Ej. admin"
+                               onAction="#handleLogin" styleClass="login-liquid-input"/>
+                </VBox>
+
+                <!-- Campo Contraseña con botón mostrar/ocultar alineado a la derecha -->
+                <VBox spacing="6" fillWidth="true">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label fx:id="lblPassword" text="Contraseña" styleClass="login-field-label"
+                               HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                        <Button fx:id="btnMostrarPass" text="Mostrar" onAction="#handleTogglePassword"
+                                styleClass="login-show-pass-btn"/>
+                    </HBox>
+                    <StackPane>
+                        <PasswordField fx:id="txtPassword" promptText="Ingresa tu contraseña"
+                                       onAction="#handleLogin" styleClass="login-liquid-input"/>
+                        <TextField fx:id="txtPasswordVisible" promptText="Ingresa tu contraseña"
                                    onAction="#handleLogin" visible="false" managed="false"
-                                   styleClass="login-pill-field"/>
+                                   styleClass="login-liquid-input"/>
                     </StackPane>
-                    <Button fx:id="btnMostrarPass" text="mostrar" onAction="#handleTogglePassword"
-                            styleClass="login-show-pass-btn"/>
-                </HBox>
+                </VBox>
 
                 <Label fx:id="lblMensaje" wrapText="true" visible="false" managed="false"
                        style="-fx-text-fill: #FCA5A5; -fx-font-size: 12px; -fx-font-weight: 600;"/>
 
-                <!-- Botón principal INGRESAR -->
+                <!-- Botón principal ancho completo -->
                 <Button fx:id="btnIngresar" text="INGRESAR" onAction="#handleLogin"
-                        maxWidth="Infinity" styleClass="btn-login-cta"/>
+                        maxWidth="Infinity" styleClass="btn-login-liquid"/>
             </VBox>
 
-            <Separator opacity="0.22"/>
+            <Separator opacity="0.24"/>
 
-            <!-- Estado BD y configuración -->
-            <HBox alignment="CENTER_LEFT" spacing="10">
-                <Label fx:id="lblEstadoConexion" text="MySQL 3306 · proyecto_gimnasio_bd"
-                       style="-fx-text-fill: #C8BFE6; -fx-font-size: 11px;" HBox.hgrow="ALWAYS"/>
-                <Button fx:id="btnConfigurarBD" text="Configurar BD" onAction="#handleConfigurarBD"
-                        styleClass="login-glass-pill-btn"/>
-            </HBox>
-
-            <Label text="Credencial inicial (seed): admin / admin123" styleClass="login-hint-label"/>
+            <!-- Pie de tarjeta discreto -->
+            <VBox alignment="CENTER" spacing="6" fillWidth="true">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label fx:id="lblEstadoConexion" text="MySQL 3306 · proyecto_gimnasio_bd"
+                           style="-fx-text-fill: #C8BFE6; -fx-font-size: 11px;" HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="btnConfigurarBD" text="Configurar BD" onAction="#handleConfigurarBD"
+                            styleClass="login-glass-pill-btn"/>
+                </HBox>
+            </VBox>
         </VBox>
     </HBox>
 </StackPane>

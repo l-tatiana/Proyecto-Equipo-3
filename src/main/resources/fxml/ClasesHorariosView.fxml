@@ -63,7 +63,8 @@
                 </HBox>
             </VBox>
 
-            <VBox styleClass="surface-card" VBox.vgrow="ALWAYS">
+            <VBox styleClass="surface-card" spacing="10" VBox.vgrow="ALWAYS">
+                <Label text="Horarios de Clases Programados" styleClass="section-title"/>
                 <TableView fx:id="tblHorarios" VBox.vgrow="ALWAYS">
                     <columns>
                         <TableColumn fx:id="colHorId" text="ID" prefWidth="55"/>
@@ -83,13 +84,13 @@
     </Tab>
 
     <!-- TAB 2: INSCRIPCIONES -->
-    <Tab text="Inscripciones de Socios">
+    <Tab text="Inscripciones de Miembros">
         <VBox spacing="14">
             <padding><Insets top="14"/></padding>
 
             <VBox styleClass="surface-card" spacing="12">
                 <HBox alignment="CENTER_LEFT" spacing="12">
-                    <Label text="Inscribir Socio en Horario de Clase" styleClass="section-title" HBox.hgrow="ALWAYS"/>
+                    <Label text="Inscribir Miembro en Horario de Clase" styleClass="section-title" HBox.hgrow="ALWAYS"/>
                     <CheckBox fx:id="chkInscripcionesInactivas" text="Mostrar canceladas" onAction="#cargarInscripciones"/>
                 </HBox>
 
@@ -98,21 +99,29 @@
                         <Label text="Horario de Clase *" styleClass="field-label"/>
                         <ComboBox fx:id="cmbHorarioInscripcion" maxWidth="Infinity" promptText="Seleccionar horario"/>
                     </VBox>
-                    <VBox spacing="4" HBox.hgrow="ALWAYS">
-                        <Label text="Socio *" styleClass="field-label"/>
-                        <ComboBox fx:id="cmbSocioInscripcion" maxWidth="Infinity" promptText="Seleccionar socio"/>
+                    <VBox spacing="4" prefWidth="215">
+                        <HBox alignment="CENTER_LEFT" spacing="6">
+                            <Label text="Buscar Miembro" styleClass="field-label" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                            <Label fx:id="lblCoincidenciasMiembro" text="" style="-fx-text-fill: #A78BFA; -fx-font-size: 11px; -fx-font-weight: 600;"/>
+                        </HBox>
+                        <TextField fx:id="txtBuscarMiembro" promptText="Nombre o identidad..." onAction="#handleInscribir"/>
                     </VBox>
-                    <Button text="Inscribir Socio" onAction="#handleInscribir" styleClass="btn-gold"/>
+                    <VBox spacing="4" HBox.hgrow="ALWAYS">
+                        <Label text="Miembro *" styleClass="field-label"/>
+                        <ComboBox fx:id="cmbSocioInscripcion" maxWidth="Infinity" promptText="Seleccionar miembro"/>
+                    </VBox>
+                    <Button text="Inscribir Miembro" onAction="#handleInscribir" styleClass="btn-gold"/>
                     <Button fx:id="btnEstadoInscripcion" text="Cancelar (Lógico)" onAction="#handleEstadoInscripcion" styleClass="btn-danger"/>
                 </HBox>
             </VBox>
 
-            <VBox styleClass="surface-card" VBox.vgrow="ALWAYS">
+            <VBox styleClass="surface-card" spacing="10" VBox.vgrow="ALWAYS">
+                <Label text="Miembros Inscritos en Clases" styleClass="section-title"/>
                 <TableView fx:id="tblInscripciones" VBox.vgrow="ALWAYS">
                     <columns>
                         <TableColumn fx:id="colInsId" text="ID" prefWidth="60"/>
                         <TableColumn fx:id="colInsFecha" text="Fecha Inscripción" prefWidth="140"/>
-                        <TableColumn fx:id="colInsSocio" text="Socio" prefWidth="230"/>
+                        <TableColumn fx:id="colInsSocio" text="Miembro" prefWidth="230"/>
                         <TableColumn fx:id="colInsHorario" text="Clase / Horario" prefWidth="290"/>
                         <TableColumn fx:id="colInsEstado" text="Estado" prefWidth="115"/>
                     </columns>

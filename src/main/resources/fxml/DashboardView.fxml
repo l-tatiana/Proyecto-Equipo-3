@@ -75,7 +75,7 @@
                 <HBox alignment="CENTER_LEFT">
                     <VBox spacing="2" HBox.hgrow="ALWAYS">
                         <Label text="Crecimiento de Miembros" styleClass="section-title"/>
-                        <Label text="Altas de socios vs renovaciones de membresía (últimos 7 meses)" styleClass="section-subtitle"/>
+                        <Label text="Altas de miembros vs renovaciones de membresía (últimos 7 meses)" styleClass="section-subtitle"/>
                     </VBox>
                     <Label fx:id="lblBadgeCrecimiento" text="+0 nuevos" styleClass="kpi-delta-gold"/>
                 </HBox>

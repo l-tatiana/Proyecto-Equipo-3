@@ -11,31 +11,39 @@
     <VBox styleClass="surface-card" spacing="12">
         <HBox alignment="CENTER_LEFT" spacing="12">
             <Label text="Asignación y Control de Planes de Membresía" styleClass="section-title" HBox.hgrow="ALWAYS"/>
-            <TextField fx:id="txtBuscar" promptText="Buscar socio o plan..." prefWidth="220" onKeyReleased="#cargarDatos"/>
+            <TextField fx:id="txtBuscar" promptText="Buscar miembro o plan..." prefWidth="220" onKeyReleased="#cargarDatos"/>
             <CheckBox fx:id="chkMostrarInactivos" text="Mostrar inactivas" onAction="#cargarDatos"/>
         </HBox>
 
         <GridPane hgap="12" vgap="10">
             <columnConstraints>
-                <ColumnConstraints percentWidth="32"/>
-                <ColumnConstraints percentWidth="32"/>
-                <ColumnConstraints percentWidth="18"/>
-                <ColumnConstraints percentWidth="18"/>
+                <ColumnConstraints percentWidth="22"/>
+                <ColumnConstraints percentWidth="26"/>
+                <ColumnConstraints percentWidth="24"/>
+                <ColumnConstraints percentWidth="14"/>
+                <ColumnConstraints percentWidth="14"/>
             </columnConstraints>
 
             <VBox spacing="4" GridPane.columnIndex="0">
-                <Label text="Socio *" styleClass="field-label"/>
-                <ComboBox fx:id="cmbSocio" maxWidth="Infinity" promptText="Seleccionar socio activo"/>
+                <HBox alignment="CENTER_LEFT" spacing="6">
+                    <Label text="Buscar Miembro" styleClass="field-label" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    <Label fx:id="lblCoincidenciasMiembro" text="" style="-fx-text-fill: #A78BFA; -fx-font-size: 11px; -fx-font-weight: 600;"/>
+                </HBox>
+                <TextField fx:id="txtBuscarMiembro" promptText="Nombre o identidad..."/>
             </VBox>
             <VBox spacing="4" GridPane.columnIndex="1">
+                <Label text="Miembro *" styleClass="field-label"/>
+                <ComboBox fx:id="cmbSocio" maxWidth="Infinity" promptText="Seleccionar miembro activo"/>
+            </VBox>
+            <VBox spacing="4" GridPane.columnIndex="2">
                 <Label text="Tipo de Membresía *" styleClass="field-label"/>
                 <ComboBox fx:id="cmbTipoMembresia" maxWidth="Infinity" promptText="Seleccionar plan" onAction="#recalcularFechaFin"/>
             </VBox>
-            <VBox spacing="4" GridPane.columnIndex="2">
+            <VBox spacing="4" GridPane.columnIndex="3">
                 <Label text="Fecha Inicio *" styleClass="field-label"/>
                 <DatePicker fx:id="dpFechaInicio" maxWidth="Infinity" onAction="#recalcularFechaFin"/>
             </VBox>
-            <VBox spacing="4" GridPane.columnIndex="3">
+            <VBox spacing="4" GridPane.columnIndex="4">
                 <Label text="Fecha Fin (Auto)" styleClass="field-label"/>
                 <DatePicker fx:id="dpFechaFin" maxWidth="Infinity"/>
             </VBox>
@@ -51,16 +59,17 @@
         </HBox>
     </VBox>
 
-    <VBox styleClass="surface-card" VBox.vgrow="ALWAYS">
+    <VBox styleClass="surface-card" spacing="10" VBox.vgrow="ALWAYS">
+        <Label text="Membresías Asignadas" styleClass="section-title"/>
         <TableView fx:id="tblMembresias" VBox.vgrow="ALWAYS">
             <columns>
-                <TableColumn fx:id="colId" text="ID" prefWidth="60"/>
-                <TableColumn fx:id="colSocio" text="Socio" prefWidth="210"/>
-                <TableColumn fx:id="colPlan" text="Plan de Membresía" prefWidth="185"/>
-                <TableColumn fx:id="colInicio" text="Inicio" prefWidth="110"/>
-                <TableColumn fx:id="colFin" text="Vencimiento" prefWidth="110"/>
-                <TableColumn fx:id="colVigencia" text="Vigencia" prefWidth="145"/>
-                <TableColumn fx:id="colEstado" text="Estado" prefWidth="105"/>
+                <TableColumn fx:id="colId" text="ID" prefWidth="55"/>
+                <TableColumn fx:id="colSocio" text="Miembro" prefWidth="185"/>
+                <TableColumn fx:id="colPlan" text="Plan de Membresía" prefWidth="175"/>
+                <TableColumn fx:id="colInicio" text="Inicio" prefWidth="120"/>
+                <TableColumn fx:id="colFin" text="Vencimiento" prefWidth="120"/>
+                <TableColumn fx:id="colVigencia" text="Vigencia" prefWidth="185"/>
+                <TableColumn fx:id="colEstado" text="Estado" prefWidth="120"/>
             </columns>
             <columnResizePolicy>
                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>

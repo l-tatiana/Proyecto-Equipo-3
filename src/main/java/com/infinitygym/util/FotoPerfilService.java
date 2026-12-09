@@ -1,14 +1,25 @@
 package com.infinitygym.util;
 
 import com.infinitygym.MainApp;
+import javafx.collections.FXCollections;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
+import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.image.PixelWriter;
 import javafx.scene.image.WritableImage;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
-import javafx.stage.FileChooser;
 import javafx.stage.Window;
 
 import java.io.File;
@@ -19,10 +30,16 @@ import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Servicio centralizado para gestionar fotografías de perfil en Infinity Gym:
@@ -88,21 +105,248 @@ public final class FotoPerfilService {
         return directorioFotos;
     }
 
+    private File ultimoDirectorioElegido;
+
     /**
-     * Abre un FileChooser filtrado únicamente a PNG, JPG y JPEG.
+     * Abre un selector de imágenes 100% JavaFX (Dark Liquid Glass) filtrado a PNG, JPG y JPEG.
+     * Al ser un modal JavaFX en lugar del diálogo nativo bloqueante de GTK, la animación
+     * del fondo espacial infinito continúa fluida mientras se elige la fotografía.
      */
     public Optional<File> seleccionarArchivoImagen(Window owner) {
-        FileChooser chooser = new FileChooser();
-        chooser.setTitle("Seleccionar fotografía de perfil");
-        chooser.getExtensionFilters().addAll(
-                new FileChooser.ExtensionFilter("Imágenes (*.png, *.jpg, *.jpeg)", "*.png", "*.jpg", "*.jpeg"),
-                new FileChooser.ExtensionFilter("PNG (*.png)", "*.png"),
-                new FileChooser.ExtensionFilter("JPEG (*.jpg, *.jpeg)", "*.jpg", "*.jpeg")
+        AtomicReference<File> carpetaActual = new AtomicReference<>(resolverCarpetaInicial());
+        AtomicReference<File> archivoElegido = new AtomicReference<>(null);
+
+        // Barra superior: botón subir + ruta actual + filtro rápido
+        Button btnSubir = new Button("↑ Subir");
+        btnSubir.getStyleClass().add("btn-secondary");
+
+        Label lblRuta = new Label();
+        lblRuta.setStyle("-fx-text-fill: #D8D1EE; -fx-font-size: 11.5px; -fx-font-weight: 600;");
+        lblRuta.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(lblRuta, Priority.ALWAYS);
+
+        TextField txtFiltro = new TextField();
+        txtFiltro.setPromptText("Buscar imagen o carpeta...");
+        txtFiltro.setPrefWidth(190);
+
+        HBox topBar = new HBox(10, btnSubir, lblRuta, txtFiltro);
+        topBar.setAlignment(Pos.CENTER_LEFT);
+
+        // Lista central de carpetas e imágenes
+        ListView<File> listArchivos = new ListView<>();
+        listArchivos.setPrefHeight(330);
+        listArchivos.setStyle("-fx-background-color: rgba(10, 7, 24, 0.45); -fx-border-color: rgba(255,255,255,0.16); -fx-border-radius: 12; -fx-background-radius: 12;");
+        HBox.setHgrow(listArchivos, Priority.ALWAYS);
+
+        // Panel derecho de vista previa circular en vivo
+        ImageView previewImg = new ImageView();
+        mostrarFotoCircular(previewImg, null, 118.0);
+        StackPane previewWrap = new StackPane(previewImg);
+        previewWrap.setMinSize(134, 134);
+        previewWrap.setMaxSize(134, 134);
+        previewWrap.setStyle("-fx-background-color: rgba(255,255,255,0.06); -fx-background-radius: 999; "
+                + "-fx-border-color: rgba(216,180,254,0.45); -fx-border-radius: 999; -fx-border-width: 1.5;");
+
+        Label lblPreviewNombre = new Label("Selecciona una imagen");
+        lblPreviewNombre.setWrapText(true);
+        lblPreviewNombre.setAlignment(Pos.CENTER);
+        lblPreviewNombre.setStyle("-fx-text-fill: #F5F3FF; -fx-font-weight: 700; -fx-font-size: 12px;");
+
+        Label lblPreviewMeta = new Label("PNG, JPG o JPEG (máx. 5 MB)");
+        lblPreviewMeta.setWrapText(true);
+        lblPreviewMeta.setAlignment(Pos.CENTER);
+        lblPreviewMeta.setStyle("-fx-text-fill: #A99EC9; -fx-font-size: 11px;");
+
+        VBox previewPane = new VBox(12, previewWrap, lblPreviewNombre, lblPreviewMeta);
+        previewPane.setAlignment(Pos.CENTER);
+        previewPane.setPrefWidth(185);
+        previewPane.setMinWidth(175);
+        previewPane.setPadding(new Insets(14));
+        previewPane.setStyle("-fx-background-color: rgba(255,255,255,0.05); -fx-background-radius: 14; "
+                + "-fx-border-color: rgba(255,255,255,0.14); -fx-border-radius: 14;");
+
+        // Función para recargar carpeta
+        Runnable recargarLista = () -> {
+            File dir = carpetaActual.get();
+            lblRuta.setText(dir != null ? dir.getAbsolutePath() : "");
+            btnSubir.setDisable(dir == null || dir.getParentFile() == null);
+            String filtro = txtFiltro.getText() != null ? txtFiltro.getText().trim().toLowerCase(Locale.ROOT) : "";
+
+            List<File> items = new ArrayList<>();
+            if (dir != null && dir.isDirectory()) {
+                File[] hijos = dir.listFiles();
+                if (hijos != null) {
+                    List<File> carpetas = new ArrayList<>();
+                    List<File> imagenes = new ArrayList<>();
+                    for (File f : hijos) {
+                        if (f.isHidden()) continue;
+                        String nombreLow = f.getName().toLowerCase(Locale.ROOT);
+                        if (!filtro.isEmpty() && !nombreLow.contains(filtro)) continue;
+                        if (f.isDirectory()) {
+                            carpetas.add(f);
+                        } else if (f.isFile() && EXTENSIONES_PERMITIDAS.contains(extraerExtension(f.getName()))) {
+                            imagenes.add(f);
+                        }
+                    }
+                    Comparator<File> byName = Comparator.comparing(f -> f.getName().toLowerCase(Locale.ROOT));
+                    carpetas.sort(byName);
+                    imagenes.sort(byName);
+                    items.addAll(carpetas);
+                    items.addAll(imagenes);
+                }
+            }
+            listArchivos.setItems(FXCollections.observableArrayList(items));
+        };
+
+        // Accesos rápidos (izquierda)
+        VBox accesosBox = new VBox(6);
+        accesosBox.setPrefWidth(135);
+        accesosBox.setMinWidth(130);
+        Label lblLugares = new Label("UBICACIONES");
+        lblLugares.setStyle("-fx-text-fill: #9A8FBC; -fx-font-size: 10px; -fx-font-weight: 700;");
+        accesosBox.getChildren().add(lblLugares);
+
+        for (Map.Entry<String, File> entry : obtenerUbicacionesRapidas().entrySet()) {
+            Button b = new Button(entry.getKey());
+            b.setMaxWidth(Double.MAX_VALUE);
+            b.setAlignment(Pos.CENTER_LEFT);
+            b.getStyleClass().add("btn-secondary");
+            b.setStyle("-fx-padding: 6 10 6 10; -fx-font-size: 11.5px;");
+            b.setOnAction(e -> {
+                carpetaActual.set(entry.getValue());
+                txtFiltro.clear();
+                recargarLista.run();
+            });
+            accesosBox.getChildren().add(b);
+        }
+
+        // Celda personalizada con ícono carpeta / imagen y tamaño
+        listArchivos.setCellFactory(lv -> new ListCell<>() {
+            @Override
+            protected void updateItem(File item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setGraphic(null);
+                    setStyle("-fx-background-color: transparent;");
+                } else {
+                    boolean esDir = item.isDirectory();
+                    String icono = esDir ? MaterialIcons.CATALOGS : MaterialIcons.MEMBERS;
+                    String color = esDir ? "#F5B041" : "#C084FC";
+                    Label lblNom = new Label(item.getName());
+                    lblNom.setStyle("-fx-text-fill: #F5F3FF; -fx-font-size: 12.2px; -fx-font-weight: " + (esDir ? "600;" : "500;"));
+                    HBox.setHgrow(lblNom, Priority.ALWAYS);
+                    lblNom.setMaxWidth(Double.MAX_VALUE);
+
+                    Label lblInfo = new Label(esDir ? "Carpeta" : formatearTamano(item.length()));
+                    lblInfo.setStyle("-fx-text-fill: #9A8FBC; -fx-font-size: 10.5px;");
+
+                    HBox row = new HBox(9, MaterialIcons.crearIcono(icono, 15, color), lblNom, lblInfo);
+                    row.setAlignment(Pos.CENTER_LEFT);
+                    setGraphic(row);
+                    setText(null);
+                    setStyle(isSelected()
+                            ? "-fx-background-color: rgba(168, 85, 247, 0.30); -fx-background-radius: 8;"
+                            : "-fx-background-color: transparent;");
+                }
+            }
+        });
+
+        listArchivos.getSelectionModel().selectedItemProperty().addListener((obs, oldF, newF) -> {
+            if (newF != null && newF.isFile()) {
+                archivoElegido.set(newF);
+                aplicarImagenCircular(previewImg, cargarVistaPreviaArchivo(newF), 118.0);
+                lblPreviewNombre.setText(newF.getName());
+                lblPreviewMeta.setText(formatearTamano(newF.length()) + " · " + extraerExtension(newF.getName()).toUpperCase(Locale.ROOT));
+            } else {
+                archivoElegido.set(null);
+                mostrarFotoCircular(previewImg, null, 118.0);
+                lblPreviewNombre.setText(newF != null ? newF.getName() : "Selecciona una imagen");
+                lblPreviewMeta.setText(newF != null ? "Doble clic para abrir carpeta" : "PNG, JPG o JPEG (máx. 5 MB)");
+            }
+        });
+
+        listArchivos.setOnMouseClicked(e -> {
+            if (e.getClickCount() == 2) {
+                File sel = listArchivos.getSelectionModel().getSelectedItem();
+                if (sel != null && sel.isDirectory()) {
+                    carpetaActual.set(sel);
+                    txtFiltro.clear();
+                    recargarLista.run();
+                }
+            }
+        });
+
+        btnSubir.setOnAction(e -> {
+            File dir = carpetaActual.get();
+            if (dir != null && dir.getParentFile() != null) {
+                carpetaActual.set(dir.getParentFile());
+                txtFiltro.clear();
+                recargarLista.run();
+            }
+        });
+        txtFiltro.textProperty().addListener((obs, o, n) -> recargarLista.run());
+
+        recargarLista.run();
+
+        HBox cuerpo = new HBox(12, accesosBox, listArchivos, previewPane);
+        cuerpo.setAlignment(Pos.TOP_LEFT);
+        VBox contenedor = new VBox(12, topBar, cuerpo);
+
+        boolean aceptado = AlertUtil.mostrarModalFormulario(
+                "FOTOGRAFÍA DE PERFIL",
+                "Seleccionar Imagen",
+                MaterialIcons.MEMBERS,
+                "#C084FC",
+                "ig-modal-badge-info",
+                contenedor,
+                "Usar Imagen",
+                760
         );
 
-        Window ventana = owner != null ? owner : MainApp.getPrimaryStage();
-        File seleccionado = chooser.showOpenDialog(ventana);
-        return Optional.ofNullable(seleccionado);
+        if (aceptado && archivoElegido.get() != null && archivoElegido.get().isFile()) {
+            ultimoDirectorioElegido = carpetaActual.get();
+            return Optional.of(archivoElegido.get());
+        }
+        return Optional.empty();
+    }
+
+    private File resolverCarpetaInicial() {
+        if (ultimoDirectorioElegido != null && ultimoDirectorioElegido.isDirectory()) {
+            return ultimoDirectorioElegido;
+        }
+        File home = new File(System.getProperty("user.home"));
+        for (String nombre : new String[]{"Imágenes", "Pictures", "Descargas", "Downloads"}) {
+            File candidato = new File(home, nombre);
+            if (candidato.isDirectory()) return candidato;
+        }
+        return home;
+    }
+
+    private Map<String, File> obtenerUbicacionesRapidas() {
+        Map<String, File> mapa = new LinkedHashMap<>();
+        File home = new File(System.getProperty("user.home"));
+        mapa.put("Inicio", home);
+        agregarSiExiste(mapa, "Imágenes", new File(home, "Imágenes"), new File(home, "Pictures"));
+        agregarSiExiste(mapa, "Descargas", new File(home, "Descargas"), new File(home, "Downloads"));
+        agregarSiExiste(mapa, "Escritorio", new File(home, "Escritorio"), new File(home, "Desktop"));
+        agregarSiExiste(mapa, "Documentos", new File(home, "Documentos"), new File(home, "Documents"));
+        return mapa;
+    }
+
+    private void agregarSiExiste(Map<String, File> mapa, String etiqueta, File... candidatos) {
+        for (File c : candidatos) {
+            if (c != null && c.isDirectory()) {
+                mapa.put(etiqueta, c);
+                return;
+            }
+        }
+    }
+
+    private String formatearTamano(long bytes) {
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024 * 1024) return String.format(Locale.US, "%.1f KB", bytes / 1024.0);
+        return String.format(Locale.US, "%.2f MB", bytes / (1024.0 * 1024.0));
     }
 
     /**

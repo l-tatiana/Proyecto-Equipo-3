@@ -327,9 +327,9 @@ public class AmbientGlowPane extends Pane {
     }
 
     private void actualizarEstadoTimer() {
-        boolean debeCorrer = getScene() != null && observedWindow != null
-                && observedWindow.isShowing()
-                && observedWindow.isFocused();
+        boolean debeCorrer = getScene() != null
+                && observedWindow != null
+                && observedWindow.isShowing();
 
         if (debeCorrer && observedWindow instanceof Stage st && st.isIconified()) {
             debeCorrer = false;

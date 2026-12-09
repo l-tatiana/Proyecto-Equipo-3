@@ -5,9 +5,11 @@ import com.infinitygym.dao.SocioDAO;
 import com.infinitygym.model.Acceso;
 import com.infinitygym.model.Socio;
 import com.infinitygym.util.AlertUtil;
+import com.infinitygym.util.BuscadorComboUtil;
 import com.infinitygym.util.FotoPerfilService;
 import com.infinitygym.util.MaterialIcons;
 import com.infinitygym.util.PermisosRol;
+import com.infinitygym.util.ValidacionUtil;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -35,11 +37,11 @@ public class AccesoController implements Refrescable {
     private static final double AVATAR_TABLA_SIZE = 28.0;
 
     @FXML private ComboBox<Socio> cmbSocio;
-    @FXML private TextField txtMotivo, txtBuscar;
+    @FXML private TextField txtBuscarMiembro, txtMotivo, txtBuscar;
     @FXML private ImageView imgFotoSocioAcceso, imgFotoResultado;
     @FXML private Button btnCambiarFotoAcceso;
     @FXML private HBox boxResultado;
-    @FXML private Label lblResultadoBadge, lblResultadoDetalle;
+    @FXML private Label lblResultadoBadge, lblResultadoDetalle, lblCoincidencias;
 
     @FXML private TableView<Acceso> tblAccesos;
     @FXML private TableColumn<Acceso, String> colFecha, colIdentidad, colSocio, colResultado, colMembresia, colMotivo;
@@ -47,6 +49,7 @@ public class AccesoController implements Refrescable {
     private final AccesoDAO accesoDAO = new AccesoDAO();
     private final SocioDAO socioDAO = new SocioDAO();
     private final FotoPerfilService fotoService = FotoPerfilService.getInstancia();
+    private BuscadorComboUtil.BuscadorCombo<Socio> buscadorMiembros;
 
     @FXML
     public void initialize() {
@@ -87,6 +90,7 @@ public class AccesoController implements Refrescable {
             }
         });
 
+        buscadorMiembros = BuscadorComboUtil.paraMiembros(txtBuscarMiembro, cmbSocio, lblCoincidencias);
         cmbSocio.valueProperty().addListener((obs, oldSocio, newSocio) -> actualizarFotoSeleccion(newSocio));
 
         if (PermisosRol.esSoloLecturaMiembros() && btnCambiarFotoAcceso != null) {
@@ -114,9 +118,9 @@ public class AccesoController implements Refrescable {
 
     private void cargarSocios() {
         try {
-            cmbSocio.setItems(FXCollections.observableArrayList(socioDAO.listar("", true)));
+            buscadorMiembros.actualizarDatos(socioDAO.listar("", true));
         } catch (SQLException e) {
-            AlertUtil.mostrarError("Error", "No se pudieron cargar socios: " + e.getMessage());
+            AlertUtil.mostrarError("Error", "No se pudieron cargar miembros: " + e.getMessage());
         }
     }
 
@@ -133,7 +137,7 @@ public class AccesoController implements Refrescable {
     private void handleCambiarFotoSocio() {
         Socio socio = cmbSocio.getValue();
         if (socio == null || socio.getNumIdentidad() == null || socio.getNumIdentidad().isBlank()) {
-            AlertUtil.mostrarAdvertencia("Selección requerida", "Selecciona primero un socio para cambiar su fotografía.");
+            AlertUtil.mostrarAdvertencia("Selección requerida", "Selecciona primero un miembro para cambiar su fotografía.");
             return;
         }
         var ventana = imgFotoSocioAcceso != null && imgFotoSocioAcceso.getScene() != null
@@ -162,11 +166,17 @@ public class AccesoController implements Refrescable {
     private void handleCheckIn() {
         Socio socio = cmbSocio.getValue();
         if (socio == null) {
-            AlertUtil.mostrarAdvertencia("Selección requerida", "Selecciona un socio para registrar el check-in.");
+            AlertUtil.mostrarAdvertencia("Selección requerida", "Busca o selecciona un miembro para registrar el check-in.");
+            return;
+        }
+        String motivo = txtMotivo.getText() != null ? txtMotivo.getText().trim() : "";
+        if (ValidacionUtil.excedeLongitud(motivo, 45)) {
+            AlertUtil.mostrarAdvertencia("Observación demasiado larga",
+                    "La observación / motivo del acceso no puede superar 45 caracteres.");
             return;
         }
         try {
-            AccesoDAO.ResultadoAcceso res = accesoDAO.registrarAcceso(socio.getIdSocio(), txtMotivo.getText().trim());
+            AccesoDAO.ResultadoAcceso res = accesoDAO.registrarAcceso(socio.getIdSocio(), motivo);
             boolean permitido = "Permitido".equalsIgnoreCase(res.resultado());
 
             fotoService.mostrarFotoCircular(imgFotoResultado, socio.getRutaFoto(), AVATAR_RESULTADO_SIZE);
@@ -188,6 +198,9 @@ public class AccesoController implements Refrescable {
             boxResultado.setManaged(true);
 
             txtMotivo.clear();
+            if (txtBuscarMiembro != null) {
+                txtBuscarMiembro.clear();
+            }
             cargarDatos();
         } catch (SQLException e) {
             AlertUtil.mostrarError("Error al registrar acceso", e.getMessage());

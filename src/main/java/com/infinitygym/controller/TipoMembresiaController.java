@@ -4,6 +4,7 @@ import com.infinitygym.dao.CatalogoDAO;
 import com.infinitygym.model.TipoMembresia;
 import com.infinitygym.util.AlertUtil;
 import com.infinitygym.util.MaterialIcons;
+import com.infinitygym.util.ValidacionUtil;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -81,8 +82,9 @@ public class TipoMembresiaController implements Refrescable {
     private void handleGuardar() {
         try {
             String desc = txtDescripcion.getText().trim();
-            if (desc.isEmpty()) {
-                AlertUtil.mostrarAdvertencia("Validación", "Ingresa el nombre del plan.");
+            if (desc.isEmpty() || !ValidacionUtil.contieneLetras(desc) || ValidacionUtil.excedeLongitud(desc, 50)) {
+                AlertUtil.mostrarAdvertencia("Validación",
+                        "Ingresa un nombre de plan válido (con letras y máximo 50 caracteres).");
                 return;
             }
             int dias = Integer.parseInt(txtDuracion.getText().trim());
@@ -90,8 +92,18 @@ public class TipoMembresiaController implements Refrescable {
             BigDecimal descMonto = txtDescuento.getText().trim().isEmpty()
                     ? BigDecimal.ZERO : new BigDecimal(txtDescuento.getText().trim());
 
-            if (dias <= 0 || precio.compareTo(BigDecimal.ZERO) < 0) {
-                AlertUtil.mostrarAdvertencia("Validación", "La duración debe ser mayor a 0 y el precio no negativo.");
+            if (dias <= 0) {
+                AlertUtil.mostrarAdvertencia("Duración inválida", "La duración debe ser mayor a 0 días.");
+                return;
+            }
+            if (!ValidacionUtil.esMontoValido(precio, false)) {
+                AlertUtil.mostrarAdvertencia("Precio inválido",
+                        "El precio del plan debe ser mayor a $0.00 y no superar $99,999,999.99.");
+                return;
+            }
+            if (!ValidacionUtil.esMontoValido(descMonto, true) || descMonto.compareTo(precio) > 0) {
+                AlertUtil.mostrarAdvertencia("Descuento inválido",
+                        "El descuento debe ser mayor o igual a $0.00 y no puede superar el precio del plan.");
                 return;
             }
 
